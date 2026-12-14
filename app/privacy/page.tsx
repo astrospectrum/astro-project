@@ -31,7 +31,7 @@ export default function LegalPage() {
 
         <section className="mb-6">
           <h2 className="text-lg font-semibold">4. Contact Us</h2>
-          <p>If you have any questions or concerns about this privacy policy or your data, you can contact us at: <a href="mailto:astrospectrum@astrospectrum.uz" className="text-(--accent) underline">astrospectrum@astrospectrum.uz</a></p>
+          <p>If you have any questions or concerns about this privacy policy or your data, you can contact us at: <a href="mailto:sardor20091019@gmail.com" className="text-(--accent) underline">sardor20091019@gmail.com</a></p>
         </section>
     </article>
   );

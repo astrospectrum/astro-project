@@ -17,7 +17,7 @@ export default function Footer() {
         </div>
         <div>
           <p className="eyebrow">Contact</p>
-          <a href="mailto:astrospectrum@astrospectrum.uz">astrospectrum@astrospectrum.uz</a>
+          <a href="mailto:sardor20091019@gmail.com">sardor20091019@gmail.com</a>
           <a href="tel:+998909911112">+998 (99) 099-11-12</a>
         </div>
         <div>
