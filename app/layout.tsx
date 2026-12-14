@@ -7,6 +7,7 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource/instrument-serif/latin.css";
 import "./globals.css";
 import "./motion.css";
+import "./viewer.css";
 import AuthProvider from "@/components/AuthProvider";
 import ThemeProvider from "@/components/ThemeProvider";
 import Navbar from "@/components/Navbar";

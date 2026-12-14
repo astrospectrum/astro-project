@@ -511,9 +511,6 @@ body:has(.full-print[open]) { overflow: hidden; }
 .print-data > div:first-child > div:first-child span { background: transparent; border: none; padding: 0; font-weight: 500; }
 .print-data .grid > div, .print-data > div:has(svg.lucide-calendar) { border: 0; border-bottom: 1px solid var(--border); background: transparent; padding: 12px 0; gap: 8px; }
 .print-data .grid > div span:last-child { font: 500 15px var(--font-heading); }
-.viewer-tools .viewer-title { font: 400 clamp(21px, 2vw, 32px)/1.1 var(--font-serif); }
-.page-stage[data-viewer] :is(button, img) { box-shadow: none; }
-.viewer-tools button { border-radius: 2px; }
 .login-photo p { font-size: clamp(44px, 7vw, 128px); }
 .login-form { width: min(82%, 410px); }
 .login-form input { background: transparent; border: none; border-bottom: 1px solid var(--border-hover); }

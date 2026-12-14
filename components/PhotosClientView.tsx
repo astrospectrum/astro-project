@@ -25,6 +25,7 @@ import {
   LayoutGrid,
   Grid3X3,
 } from "lucide-react";
+import { rememberGallery } from "@/lib/gallery-order";
 import NavigationHint from "./NavigationHint";
 import SubmitPhotoModal from "@/components/SubmitPhotoModal";
 import { getApprovedPhotos } from "@/lib/api/photos";
@@ -540,7 +541,13 @@ export default function PhotosClientView({
           </div>
         ) : (
           <div className="gallery-results">
-            <div className="photo-matrix" data-layout={layoutMode}>
+            <div className="photo-matrix" data-layout={layoutMode}
+              onClickCapture={event => {
+                const link = (event.target as HTMLElement).closest<HTMLAnchorElement>("a.open-print");
+                if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                const image = link.parentElement?.querySelector("img");
+                rememberGallery(Number(link.pathname.split("/").pop()), filteredPhotos.map(p => p.id), image?.currentSrc);
+              }}>
               {filteredPhotos.map((photo, index) => (
                 <ViewTransition key={photo.id} default="none" update="reframe">
                   <PhotoCard
