@@ -3,7 +3,8 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
-import { AnimatePresence, motion, useMotionValue, useTransform, useSpring } from "framer-motion";
+import { useTheme } from "./ThemeProvider";
+import { AnimatePresence, motion, useMotionValue, useTransform, useSpring, useReducedMotion } from "framer-motion";
 import { Session } from "next-auth";
 import { signIn, useSession } from "next-auth/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -101,6 +102,7 @@ function MagneticButton({
   disabled?: boolean;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
+  const reduced = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
@@ -108,7 +110,7 @@ function MagneticButton({
   const ySpring = useSpring(y, { stiffness: 300, damping: 20 });
 
   const handleMouse = (e: React.MouseEvent) => {
-    if (!ref.current || disabled) return;
+    if (!ref.current || disabled || reduced) return;
     const { clientX, clientY } = e;
     const { height, width, left, top } = ref.current.getBoundingClientRect();
     x.set((clientX - (left + width / 2)) * 0.2);
@@ -165,6 +167,7 @@ export default function PhotoViewer({
 
   const initialIndex = useMemo(() => photos.findIndex((p) => p.id === initialId), [photos, initialId]);
   const [index, setIndex] = useState(initialIndex >= 0 ? initialIndex : 0);
+  const reduced = useReducedMotion();
   const [direction, setDirection] = useState(0);
   const [engagement, setEngagement] = useState<Engagement>(initialEngagement);
 
@@ -181,7 +184,7 @@ export default function PhotoViewer({
   const [warningMessage, setWarningMessage] = useState<string | null>(null);
 
 
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const { mode: theme, toggleMode } = useTheme();
   const [activeFilmStock, setActiveFilmStock] = useState("normal");
   const [rotation, setRotation] = useState<number>(0);
   const [flipH, setFlipH] = useState<boolean>(false);
@@ -308,7 +311,7 @@ export default function PhotoViewer({
   }, [currentScale, imageLoaded]);
 
   useEffect(() => {
-    const unsubscribeScale = scale.onChange((val) => {
+    const unsubscribeScale = scale.on("change", (val) => {
       setCurrentScale(val);
       setIsZoomed(val > 1.05);
     });
@@ -348,15 +351,17 @@ export default function PhotoViewer({
       y.set(0);
       scale.set(1);
       setDirection(nextDirection);
-      setIndex((current) => {
-        const nextIndex = (current + nextDirection + photos.length) % photos.length;
-        window.history.replaceState(null, "", `/photos/${photos[nextIndex].id}`);
-        setHearts([]);
-        return nextIndex;
-      });
+      setHearts([]);
+      setIndex(current => (current + nextDirection + photos.length) % photos.length);
     },
-    [photos, x, y, scale, isZoomed],
+    [photos.length, x, y, scale, isZoomed],
   );
+
+  useEffect(() => {
+    if (!direction || !photo) return;
+    const path = `/photos/${photo.id}`;
+    if (window.location.pathname !== path) window.history.replaceState(null, "", path);
+  }, [direction, photo]);
 
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
@@ -612,7 +617,7 @@ export default function PhotoViewer({
             custom={direction}
             onClick={handleTouchOrClick}
             onTouchStart={handleTouchOrClick}
-            style={{ x, y, rotate: rotateTilt, scale }}
+            style={{ x, y, rotate: rotateTilt, scale, cursor: isZoomed ? "grab" : "zoom-in" }}
             drag={mounted && !isComparing ? true : false}
             dragConstraints={isZoomed ? constraints : { left: 0, right: 0, top: 0, bottom: 0 }}
             dragElastic={0.05}
@@ -624,10 +629,22 @@ export default function PhotoViewer({
               if (offset < -70 || velocity < -400) navigate(-1);
               if (offset > 70 || velocity > 400) navigate(1);
             }}
-            initial={{ opacity: 0, scale: 0.94, filter: "blur(4px)" }}
-            animate={{ opacity: 1, scale: scale.get(), filter: "blur(0px)", cursor: isZoomed ? "grab" : "zoom-in" }}
-            exit={{ opacity: 0, scale: 1.04, filter: "blur(4px)" }}
-            transition={{ type: "spring", stiffness: 260, damping: 28 }}
+            initial="arrive"
+            animate="open"
+            exit="leave"
+            variants={{
+              arrive: (dir: number) => ({
+                opacity: 0,
+                clipPath: dir === 0 ? "inset(4% 4%)" : dir > 0 ? "inset(0 0 0 24%)" : "inset(0 24% 0 0)",
+              }),
+              open: { opacity: 1, clipPath: "inset(-10% -10%)", transition: { duration: reduced ? 0 : 0.38 } },
+              leave: (dir: number) => ({
+                opacity: 0,
+                clipPath: dir > 0 ? "inset(0 24% 0 0)" : "inset(0 0 0 24%)",
+                transition: { duration: reduced ? 0 : 0.16 },
+              }),
+            }}
+            transition={{ ease: [0.22, 1, 0.36, 1] }}
             className="relative flex items-center justify-center touch-none"
           >
             {!imageLoaded && (
@@ -840,7 +857,7 @@ export default function PhotoViewer({
                   </div>
 
                   <MagneticButton
-                    onClick={() => setTheme(isDark ? "light" : "dark")}
+                    onClick={toggleMode}
                     className={`flex items-center gap-2 px-3.5 py-2 rounded-full backdrop-blur-xl border text-xs font-medium transition ${
                       isDark ? "bg-zinc-900/80 border-zinc-800 text-amber-400 hover:bg-zinc-800" : "bg-white/90 border-zinc-200 text-amber-600 hover:bg-white shadow-sm"
                     }`}
@@ -875,7 +892,7 @@ export default function PhotoViewer({
             </div>
 
             {/* FILM STOCK SELECTOR & ROTATION TOOLBAR */}
-            <div className={`flex items-center gap-1.5 overflow-x-auto w-full max-w-full py-1.5 px-2.5 backdrop-blur-2xl backdrop-saturate-150 border rounded-2xl scrollbar-none shadow-xl ${
+            <div className={`flex items-center gap-1.5 overflow-x-auto w-full max-w-full py-1.5 px-2.5 backdrop-blur-2xl backdrop-saturate-150 border rounded-xl scrollbar-none shadow-xl ${
               isDark ? "bg-zinc-950/65 border-white/12 text-zinc-300 shadow-[0_12px_32px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.12)]" : "bg-white/75 border-black/10 text-zinc-700 shadow-[0_12px_32px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.85)]"
             }`}>
               <Film size={14} className="text-amber-500 mx-1 shrink-0 hidden sm:block" />
@@ -1032,7 +1049,7 @@ export default function PhotoViewer({
               </MagneticButton>
 
               <MagneticButton
-                onClick={() => setTheme(isDark ? "light" : "dark")}
+                onClick={toggleMode}
                 className={`p-2.5 rounded-full xl:hidden transition shrink-0 ${isDark ? "hover:bg-zinc-800/60 text-amber-400" : "hover:bg-zinc-100 text-amber-600"}`}
                 title="Toggle Theme"
               >
@@ -1099,7 +1116,7 @@ export default function PhotoViewer({
                 </button>
               </div>
 
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto mb-4 text-amber-400">
+              <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto mb-4 text-amber-400">
                 <LogIn size={22} />
               </div>
 
@@ -1154,7 +1171,7 @@ export default function PhotoViewer({
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className={`absolute z-50 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-md p-6 rounded-2xl border shadow-2xl ${
+              className={`absolute z-50 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-md p-6 rounded-xl border shadow-2xl ${
                 isDark ? "bg-zinc-950 border-zinc-800 text-white" : "bg-white border-zinc-200 text-zinc-900"
               }`}
             >
@@ -1235,7 +1252,7 @@ export default function PhotoViewer({
 
               <div className="flex-1 overflow-y-auto p-6 space-y-6">
                 <div>
-                  <h2 className={`text-2xl font-semibold tracking-tight mb-2 ${isDark ? "text-white" : "text-zinc-900"}`}>{photo.title}</h2>
+                  <h2 className={`display-title compact-title mb-2 ${isDark ? "text-white" : "text-zinc-900"}`}>{photo.title}</h2>
                   {photo.authorName && (
                     <p className={`text-xs mb-2 ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>Captured by {photo.authorName}</p>
                   )}

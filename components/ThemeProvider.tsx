@@ -11,13 +11,13 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export default function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setModeState] = useState<"dark" | "light">(() => {
     if (typeof window === "undefined") return "dark";
-    return (localStorage.getItem("astro-mode") as "dark" | "light") || "dark";
+    return (localStorage.getItem("theme") ?? localStorage.getItem("astro-mode")) === "light" ? "light" : "dark";
   });
 
   useEffect(() => {
     document.documentElement.setAttribute("data-mode", mode);
     document.documentElement.classList.toggle("dark", mode === "dark");
-    localStorage.setItem("astro-mode", mode);
+    localStorage.setItem("theme", mode);
   }, [mode]);
 
   const toggleMode = () => {

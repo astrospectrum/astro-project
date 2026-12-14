@@ -1,6 +1,4 @@
-"use client";
-
-import { useState, useEffect, useRef } from "react";
+import ScrollRail from "@/components/ScrollRail";
 import Image from "next/image";
 import Link from "next/link";
 import { Crown } from "lucide-react";
@@ -19,140 +17,25 @@ interface LeaderboardClientViewProps {
 }
 
 export default function LeaderboardClientView({ topUsers }: LeaderboardClientViewProps) {
-  const timelineRef = useRef<HTMLElement>(null);
-  const isDraggingRef = useRef(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [isDraggingTimeline, setIsDraggingTimeline] = useState(false);
-
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalHeight > 0) {
-        const progress = (window.scrollY / totalHeight) * 100;
-        setScrollProgress(progress);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-
-  const updateScrollFromClientY = (clientY: number) => {
-    if (!timelineRef.current) return;
-    const rect = timelineRef.current.getBoundingClientRect();
-    const height = rect.height;
-    const offsetY = clientY - rect.top;
-    let percentage = (offsetY / height) * 100;
-    percentage = Math.max(0, Math.min(100, percentage));
-
-    const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-    if (totalHeight > 0) {
-      const targetY = (percentage / 100) * totalHeight;
-      window.scrollTo({ top: targetY, behavior: "auto" });
-    }
-  };
-
-  const handlePointerDown = (e: React.PointerEvent) => {
-    isDraggingRef.current = true;
-    setIsDraggingTimeline(true);
-    updateScrollFromClientY(e.clientY);
-    try {
-      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    } catch (err) {}
-  };
-
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (!isDraggingRef.current) return;
-    updateScrollFromClientY(e.clientY);
-  };
-
-  const handlePointerUp = (e: React.PointerEvent) => {
-    if (isDraggingRef.current) {
-      isDraggingRef.current = false;
-      setIsDraggingTimeline(false);
-      try {
-        (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
-      } catch (err) {}
-    }
-  };
-
   const [first, second, third, ...rest] = topUsers;
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col items-center selection:bg-[var(--accent)] selection:text-[var(--bg)] w-full">
       
-      {/* Hide default browser scrollbars for clean cinematic aesthetic */}
-      <style jsx global>{`
-        html {
-          scrollbar-width: none;
-        }
-        body::-webkit-scrollbar {
-          display: none;
-        }
-      `}</style>
-
-      {/* High-Density Cinematic Timeline Scrubber */}
-      <aside
-        ref={timelineRef}
-        aria-label="Page scroll position scrubber"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        className={`fixed right-4 sm:right-7 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col items-end justify-between h-[50vh] py-2 px-2 cursor-ns-resize touch-none select-none transition-opacity ${
-          isDraggingTimeline ? "opacity-100 scale-[1.02]" : "opacity-90 hover:opacity-100"
-        }`}
-      >
-        {Array.from({ length: 150 }).map((_, i) => {
-          const tickProgress = (i / 149) * 100;
-          const distance = Math.abs(scrollProgress - tickProgress);
-          const isActive = distance < 2.0;
-          const isMajor = i % 15 === 0;
-          const isSemiMajor = i % 5 === 0;
-
-          return (
-            <span
-              key={i}
-              className={`rounded-full transition-all duration-150 ease-out pointer-events-none ${
-                isActive 
-                  ? "w-7 h-[2.5px] bg-[var(--accent)] shadow-[0_0_12px_var(--accent)] scale-125" 
-                  : isMajor
-                  ? "w-4.5 h-[1.5px] bg-[var(--text)] opacity-50"
-                  : isSemiMajor
-                  ? "w-3 h-[1.2px] bg-[var(--text-muted)] opacity-35"
-                  : "w-1.5 h-[1px] bg-[var(--text-dim)] opacity-20"
-              }`}
-            />
-          );
-        })}
-      </aside>
-
-      <main className="w-full max-w-3xl mx-auto px-6 py-16 sm:py-24 flex flex-col items-center gap-12">
-        
-        {/* Header */}
-        <div className="border-b border-[var(--border)] pb-8 flex flex-col gap-3 text-center items-center w-full max-w-xl">
-          <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-            <span className="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-[var(--accent)]">
-              Community Elite
-            </span>
-          </div>
-          <h1 className="text-3xl font-black uppercase tracking-tight sm:text-4xl">
-            Creator Rankings
-          </h1>
-          <p className="text-xs uppercase tracking-[0.15em] text-[var(--text-muted)] font-mono">
-            Recognizing the most followed creators across the network
-          </p>
-        </div>
+      <ScrollRail />
+      <div className="rankings reveal">
+        <header>
+          <p className="eyebrow">Community</p>
+          <h1 className="display-title">Creator <em>rankings</em></h1>
+          <p className="text-(--text-dim)">Photographers ranked by followers</p>
+        </header>
 
         {topUsers.length === 0 ? (
-          <div className="border border-dashed border-[var(--border)] rounded-2xl p-16 text-center text-xs uppercase tracking-widest text-[var(--text-muted)] font-mono w-full max-w-xl bg-[var(--surface)]">
+          <div className="border border-dashed border-[var(--border)] rounded-2xl p-16 text-center text-xs uppercase tracking-widest text-[var(--text-muted)] font-mono w-full max-w-4xl bg-[var(--surface)]">
             No creators found.
           </div>
         ) : (
-          <div className="flex flex-col gap-12 w-full max-w-xl">
+          <div className="flex flex-col gap-12 w-full max-w-4xl">
             
             {/* Podium Section (2nd, 1st, 3rd) */}
             {topUsers.length >= 3 && (
@@ -163,14 +46,14 @@ export default function LeaderboardClientView({ topUsers }: LeaderboardClientVie
                   <Link
                     href={`/profile/${second.id}`}
                     style={{ borderRadius: "var(--radius-md)" }}
-                    className="group relative flex flex-col items-center p-6 bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--text-muted)] transition-all duration-300 order-2 sm:order-1 text-center shadow-lg hover:-translate-y-1"
+                    className="group relative flex flex-col items-center p-6 bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--text-muted)] transition-all duration-300 order-2 sm:order-1 text-center shadow-sm hover:-translate-y-1"
                   >
                     <div className="absolute top-3 left-3 w-6 h-6 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-dim)] flex items-center justify-center font-mono text-[10px] font-bold">
                       02
                     </div>
                     <div className="relative w-16 h-16 rounded-full overflow-hidden border border-[var(--border)] bg-[var(--surface-2)] mb-4 shadow-md group-hover:scale-105 transition-transform duration-300">
                       <Image 
-                        src={second.image || "/default-avatar.png"} 
+                        src={second.image || "/default-avatar.jpg"}
                         width={64}
                         height={64}
                         unoptimized
@@ -179,7 +62,7 @@ export default function LeaderboardClientView({ topUsers }: LeaderboardClientVie
                       />
                     </div>
                     <p className="text-xs font-bold uppercase tracking-wider text-[var(--text)] truncate w-full mb-1">
-                      {second.name || "NOT_AVAILABLE"}
+                      {second.name || "Photographer"}
                     </p>
                     <p className="text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest">
                       <span className="text-[var(--text)] font-bold">{second._count.followers.toLocaleString()}</span> followers
@@ -192,7 +75,7 @@ export default function LeaderboardClientView({ topUsers }: LeaderboardClientVie
                   <Link
                     href={`/profile/${first.id}`}
                     style={{ borderRadius: "var(--radius-md)" }}
-                    className="group relative flex flex-col items-center p-8 bg-[var(--surface)] border-2 border-[var(--accent)] hover:shadow-2xl transition-all duration-300 order-1 sm:order-2 sm:-translate-y-4 text-center shadow-xl hover:-translate-y-5"
+                    className="group relative flex flex-col items-center p-8 bg-[var(--surface)] border-2 border-[var(--accent)] hover:shadow-2xl transition-all duration-300 order-1 sm:order-2 sm:-translate-y-4 text-center shadow-sm hover:-translate-y-5"
                   >
                     <div className="absolute top-4 right-4 text-[var(--accent)]">
                       <Crown size={20} />
@@ -200,9 +83,9 @@ export default function LeaderboardClientView({ topUsers }: LeaderboardClientVie
                     <div className="absolute top-3 left-3 w-6 h-6 rounded-full bg-[var(--accent)] text-[var(--bg)] flex items-center justify-center font-mono text-[10px] font-black">
                       01
                     </div>
-                    <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-[var(--accent)] bg-[var(--surface-2)] mb-4 shadow-lg group-hover:scale-105 transition-transform duration-300">
+                    <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-[var(--accent)] bg-[var(--surface-2)] mb-4 shadow-sm group-hover:scale-105 transition-transform duration-300">
                       <Image 
-                        src={first.image || "/default-avatar.png"} 
+                        src={first.image || "/default-avatar.jpg"}
                         width={80}
                         height={80}
                         unoptimized
@@ -211,7 +94,7 @@ export default function LeaderboardClientView({ topUsers }: LeaderboardClientVie
                       />
                     </div>
                     <p className="text-sm font-black uppercase tracking-wider text-[var(--text)] truncate w-full mb-1">
-                      {first.name || "NOT_AVAILABLE"}
+                      {first.name || "Photographer"}
                     </p>
                     <p className="text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest">
                       <span className="text-[var(--accent)] font-bold">{first._count.followers.toLocaleString()}</span> followers
@@ -224,14 +107,14 @@ export default function LeaderboardClientView({ topUsers }: LeaderboardClientVie
                   <Link
                     href={`/profile/${third.id}`}
                     style={{ borderRadius: "var(--radius-md)" }}
-                    className="group relative flex flex-col items-center p-6 bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--text-muted)] transition-all duration-300 order-3 text-center shadow-lg hover:-translate-y-1"
+                    className="group relative flex flex-col items-center p-6 bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--text-muted)] transition-all duration-300 order-3 text-center shadow-sm hover:-translate-y-1"
                   >
                     <div className="absolute top-3 left-3 w-6 h-6 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-dim)] flex items-center justify-center font-mono text-[10px] font-bold">
                       03
                     </div>
                     <div className="relative w-16 h-16 rounded-full overflow-hidden border border-[var(--border)] bg-[var(--surface-2)] mb-4 shadow-md group-hover:scale-105 transition-transform duration-300">
                       <Image 
-                        src={third.image || "/default-avatar.png"} 
+                        src={third.image || "/default-avatar.jpg"}
                         width={64}
                         height={64}
                         unoptimized
@@ -240,7 +123,7 @@ export default function LeaderboardClientView({ topUsers }: LeaderboardClientVie
                       />
                     </div>
                     <p className="text-xs font-bold uppercase tracking-wider text-[var(--text)] truncate w-full mb-1">
-                      {third.name || "NOT_AVAILABLE"}
+                      {third.name || "Photographer"}
                     </p>
                     <p className="text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest">
                       <span className="text-[var(--text)] font-bold">{third._count.followers.toLocaleString()}</span> followers
@@ -274,7 +157,7 @@ export default function LeaderboardClientView({ topUsers }: LeaderboardClientVie
                           </span>
                           <div className="relative w-10 h-10 rounded-full overflow-hidden border border-[var(--border)] bg-[var(--surface-2)] shrink-0">
                             <Image 
-                              src={user.image || "/default-avatar.png"} 
+                              src={user.image || "/default-avatar.jpg"}
                               width={40}
                               height={40}
                               unoptimized
@@ -304,7 +187,7 @@ export default function LeaderboardClientView({ topUsers }: LeaderboardClientVie
           </div>
         )}
 
-      </main>
+      </div>
     </div>
   );
 }

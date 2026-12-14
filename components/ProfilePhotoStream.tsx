@@ -76,8 +76,8 @@ const ProfilePhotoStream = memo(function ProfilePhotoStream({ photos, canDelete 
         {paginatedPhotos.map((photo, index) => (
           <Link
             key={photo.id}
-            href={`/photo/${photo.id}`}
-            className="group relative bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-md hover:border-[var(--accent)] transition-all duration-300 flex flex-col"
+            href={`/photos/${photo.id}`}
+            className="print-card group relative bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-md hover:border-[var(--accent)] transition-all duration-300 flex flex-col"
           >
             <div className="aspect-[4/3] w-full overflow-hidden bg-[var(--surface-2)] relative">
               <img
@@ -121,7 +121,7 @@ const ProfilePhotoStream = memo(function ProfilePhotoStream({ photos, canDelete 
           <button
             onClick={() => {
               setCurrentPage((prev) => Math.max(1, prev - 1));
-              window.scrollTo({ top: 300, behavior: "smooth" });
+              window.scrollTo({ top: 300, behavior: "auto" });
             }}
             disabled={currentPage === 1}
             style={{ borderRadius: "0.875rem" }}
@@ -141,7 +141,7 @@ const ProfilePhotoStream = memo(function ProfilePhotoStream({ photos, canDelete 
           <button
             onClick={() => {
               setCurrentPage((prev) => Math.min(totalPages, prev + 1));
-              window.scrollTo({ top: 300, behavior: "smooth" });
+              window.scrollTo({ top: 300, behavior: "auto" });
             }}
             disabled={currentPage === totalPages}
             style={{ borderRadius: "0.875rem" }}

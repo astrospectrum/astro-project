@@ -26,7 +26,7 @@ export default async function PhotoPage({
   const anonymousToken = cookieStore.get("astro_guest")?.value;
 
   const [currentPhoto, recentPhotosRes] = await Promise.all([
-    getPhotoById(photoId, userId, anonymousToken).catch(() => null),
+    getPhotoById(photoId, userId, anonymousToken, { approvedOnly: true }).catch(() => null),
     getApprovedPhotos(1, 20).catch(() => ({ photos: [] })),
   ]);
 
@@ -36,10 +36,15 @@ export default async function PhotoPage({
     ? recentPhotosRes
     : recentPhotosRes?.photos || [];
 
+  // A shared link or a shuffled gallery can point beyond the latest twenty.
+  const viewerPhotos = recentPhotos.some((item: { id: number }) => item.id === photoId)
+    ? recentPhotos
+    : [currentPhoto, ...recentPhotos];
+
   return (
-    <div className="fixed inset-0 z-[9999] overflow-hidden bg-black">
+    <div data-lenis-prevent className="fixed inset-0 z-[9999] overflow-hidden bg-black">
       <PhotoViewer
-        photos={recentPhotos}
+        photos={viewerPhotos}
         initialId={photoId}
         stats={{
           avg: currentPhoto.ratingAverage ?? 0,

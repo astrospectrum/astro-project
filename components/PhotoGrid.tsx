@@ -68,7 +68,7 @@ export default function PhotoGrid({ initialPhotos }: { initialPhotos?: PhotoType
                 key={cat.value}
                 onClick={() => handleCategoryChange(cat.value)}
                 className={`
-                  relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest
+                  relative flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium
                   transition-all duration-200 whitespace-nowrap border cursor-pointer
                   ${isActive 
                     ? "bg-(--accent) text-(--bg) border-(--accent) shadow-md shadow-(--accent)/15" 
@@ -76,7 +76,6 @@ export default function PhotoGrid({ initialPhotos }: { initialPhotos?: PhotoType
                   }
                 `}
               >
-                <span>{cat.icon}</span>
                 <span>{cat.label}</span>
                 <span className={`
                   text-[9px] px-1.5 py-0.5 rounded font-mono font-bold

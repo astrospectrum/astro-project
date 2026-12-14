@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useState, use } from "react";
+import { useEffect, useState, use, ViewTransition } from "react";
 import { photos, CATEGORIES } from "@/data/photos";
 import Link from "next/link";
 import { ArrowLeft, MapPin, Download, Camera, Clock, Aperture, Disc, Calendar, ChevronLeft, ChevronRight, Share2, Check, X } from "lucide-react";
@@ -96,7 +96,7 @@ export default function PhotoDetailPage({ params }: PageProps) {
           href="/creator/photos"
           className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[var(--text-dim)] hover:text-[var(--text)] transition-colors"
         >
-          <ArrowLeft size={16} /> <span className="hidden sm:inline">Gallery Archive</span><span className="sm:hidden">Back</span>
+          <ArrowLeft size={16} /> <span className="hidden sm:inline">Selected works</span><span className="sm:hidden">Back</span>
         </Link>
 
         {/* Looping Prev / Next Switcher & Counter */}
@@ -125,7 +125,7 @@ export default function PhotoDetailPage({ params }: PageProps) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Main Immersive Image Container with Fixed Height Stage */}
-        <div className="lg:col-span-8 rounded-3xl overflow-hidden border border-[var(--border)] bg-[var(--surface)] shadow-2xl flex items-center justify-center p-2 sm:p-4 relative group">
+        <div className="lg:col-span-8 rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--surface)] shadow-sm flex items-center justify-center relative group">
           
           {/* Desktop Hover Arrows */}
           <div className="absolute left-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity hidden md:block">
@@ -146,24 +146,26 @@ export default function PhotoDetailPage({ params }: PageProps) {
             </button>
           </div>
 
-          <div className="relative w-full h-[450px] sm:h-[550px] lg:h-[600px] overflow-hidden rounded-2xl bg-black/60 flex items-center justify-center">
-            <img
-              src={photo.src}
-              alt={photo.title}
-              onClick={() => setIsFullscreen(true)}
-              className="w-full h-full object-contain select-none cursor-zoom-in hover:opacity-95"
-              title="Click to view fullscreen"
-            />
+          <div className="relative w-full h-[450px] sm:h-[550px] lg:h-[600px] overflow-hidden rounded-lg bg-black/60 flex items-center justify-center">
+            <ViewTransition name={`print-${photo.id}`} default="none" share="print">
+              <img
+                src={photo.src}
+                alt={photo.title}
+                onClick={() => setIsFullscreen(true)}
+                className="w-full h-full object-contain select-none cursor-zoom-in hover:opacity-95"
+                title="Click to view fullscreen"
+              />
+            </ViewTransition>
           </div>
         </div>
 
         {/* Sidebar Metadata & EXIF Specs */}
-        <div className="lg:col-span-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-8 shadow-2xl flex flex-col gap-5 sm:gap-6">
+        <div className="lg:col-span-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-8 shadow-sm flex flex-col gap-5 sm:gap-6">
           <div>
             <div className="flex items-center gap-2 mb-3 flex-wrap">
               {categoryObj && (
                 <span className="text-[10px] font-black uppercase tracking-[0.16em] bg-[var(--surface-2)] border border-[var(--border)] text-[var(--accent)] px-3 py-1.5 rounded-xl">
-                  {categoryObj.icon} {categoryObj.label}
+                  {categoryObj.label}
                 </span>
               )}
               <span className="font-mono text-[10px] tracking-widest text-[var(--text-muted)] px-3 py-1.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)]">
@@ -171,7 +173,7 @@ export default function PhotoDetailPage({ params }: PageProps) {
               </span>
             </div>
             
-            <h1 className="text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[var(--text)] mb-2 leading-tight">
+            <h1 className="display-title compact-title">
               {photo.title}
             </h1>
 
@@ -187,28 +189,28 @@ export default function PhotoDetailPage({ params }: PageProps) {
 
           {/* Technical EXIF Grid */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]/60 flex flex-col gap-1">
+            <div className="p-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)]/60 flex flex-col gap-1">
               <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                 <Camera size={12} className="text-[var(--accent)]" /> Camera
               </span>
               <span className="text-xs font-bold text-[var(--text)] truncate" title={photo.camera}>{photo.camera || "Xiaomi 15T Pro"}</span>
             </div>
 
-            <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]/60 flex flex-col gap-1">
+            <div className="p-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)]/60 flex flex-col gap-1">
               <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                 <Aperture size={12} className="text-[var(--accent)]" /> Aperture
               </span>
               <span className="text-xs font-mono font-bold text-[var(--text)]">{photo.aperture || "f/1.7"}</span>
             </div>
 
-            <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]/60 flex flex-col gap-1">
+            <div className="p-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)]/60 flex flex-col gap-1">
               <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                 <Clock size={12} className="text-[var(--accent)]" /> Shutter Speed
               </span>
               <span className="text-xs font-mono font-bold text-[var(--text)]">{photo.shutter || "1/250s"}</span>
             </div>
 
-            <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)]/60 flex flex-col gap-1">
+            <div className="p-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)]/60 flex flex-col gap-1">
               <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                 <Disc size={12} className="text-[var(--accent)]" /> Sensitivity
               </span>
@@ -232,14 +234,14 @@ export default function PhotoDetailPage({ params }: PageProps) {
               download
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-[var(--text)] text-[var(--bg)] text-xs font-black uppercase tracking-widest hover:opacity-90 transition shadow-lg"
+              className="flex-1 flex items-center justify-center gap-2 py-3.5 px-4 rounded-lg bg-[var(--text)] text-[var(--bg)] text-xs font-black uppercase tracking-widest hover:opacity-90 transition shadow-lg"
             >
               <Download size={15} /> Download
             </a>
             
             <button
               onClick={handleShare}
-              className="flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text)] text-xs font-bold uppercase tracking-widest hover:bg-[var(--surface-3)] hover:border-[var(--border-hover)] transition cursor-pointer"
+              className="flex items-center justify-center gap-2 py-3.5 px-5 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text)] text-xs font-bold uppercase tracking-widest hover:bg-[var(--surface-3)] hover:border-[var(--border-hover)] transition cursor-pointer"
             >
               {copied ? <Check size={15} className="text-green-400" /> : <Share2 size={15} />}
               <span>{copied ? "Copied!" : "Share"}</span>
@@ -275,7 +277,7 @@ export default function PhotoDetailPage({ params }: PageProps) {
               transition={{ duration: 0.2 }}
               src={photo.src}
               alt={photo.title}
-              className="max-w-full max-h-[92vh] object-contain select-none shadow-2xl rounded-xl cursor-default"
+              className="max-w-full max-h-[92vh] object-contain select-none shadow-sm rounded-xl cursor-default"
               onClick={(e) => e.stopPropagation()}
             />
           </motion.div>

@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   serverExternalPackages: ["pg"],
   compress: true,
+  devIndicators: false,
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],
   },

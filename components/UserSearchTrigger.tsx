@@ -22,14 +22,11 @@ export default function UserSearchTrigger() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="group relative flex items-center gap-2.5 bg-[var(--surface-1)] hover:bg-[var(--surface-2)] border border-[var(--border)] hover:border-[var(--accent)]/50 px-3 py-1.5 rounded-lg text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)] hover:text-[var(--text)] transition-all duration-300 shadow-sm cursor-pointer"
+        className="nav-icon"
         title="Search creators (Cmd+K)"
+        aria-label="Search creators"
       >
-        <Search className="h-3.5 w-3.5 text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors" />
-        <span className="hidden xl:inline font-medium">Search</span>
-        <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 text-[8px] font-mono bg-[var(--surface-2)] border border-[var(--border)] rounded text-[var(--text-dim)] shadow-2xs">
-          ⌘K
-        </kbd>
+        <Search size={19} />
       </button>
 
       <UserSearchModal isOpen={isOpen} onClose={() => setIsOpen(false)} />

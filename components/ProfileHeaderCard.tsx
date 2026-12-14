@@ -116,7 +116,7 @@ export default function ProfileHeaderCard({
   return (
     <>
       {/* Profile Card Header */}
-      <div className="w-full bg-[var(--surface)] border border-[var(--border)] p-8 sm:p-12 rounded-3xl shadow-2xl backdrop-blur-xl flex flex-col items-center text-center gap-8 relative overflow-hidden">
+      <div className="w-full py-10 border-y border-[var(--border)] flex flex-col items-center text-center gap-8 relative overflow-hidden">
         
         {/* Subtle Ambient Accent Glow */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-32 bg-[var(--accent)]/5 blur-3xl pointer-events-none rounded-full" />
@@ -150,9 +150,9 @@ export default function ProfileHeaderCard({
         </div>
 
         {/* User Details */}
-        <div className="flex flex-col items-center gap-2 max-w-lg z-10">
-          <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-[var(--text)]">
-            {user.name ?? "NOT_AVAILABLE Artist"}
+        <div className="flex flex-col items-center gap-2 max-w-full break-all z-10">
+          <h1 className="display-title compact-title">
+            {user.name ?? "Photographer"}
           </h1>
           <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--text-muted)]">
             {user.email}
@@ -161,7 +161,7 @@ export default function ProfileHeaderCard({
 
         {/* Interactive Stats Box */}
         <div className="w-full max-w-md z-10">
-          <div className="flex items-center justify-center bg-[var(--surface-2)] border border-[var(--border)] p-2 rounded-2xl w-full shadow-inner divide-x divide-[var(--border)]">
+          <div className="flex items-center justify-center bg-[var(--surface-2)] border border-[var(--border)] p-2 rounded-lg w-full divide-x divide-[var(--border)]">
             <div className="flex flex-col items-center flex-1 py-1">
               <p className="text-lg sm:text-xl font-black text-[var(--text)]">{photosCount}</p>
               <p className="text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest font-bold mt-0.5">Images</p>
@@ -309,7 +309,7 @@ export default function ProfileHeaderCard({
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <img
-                          src={itemUser.image || "/default-avatar.png"}
+                          src={itemUser.image || "/default-avatar.jpg"}
                           alt={itemUser.name ?? "User"}
                           className="w-10 h-10 rounded-full object-cover border border-[var(--border)] shrink-0"
                         />

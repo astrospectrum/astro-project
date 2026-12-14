@@ -232,6 +232,7 @@ export async function getPhotoById(
   photoId: number,
   userId?: string,
   anonymousToken?: string,
+  { approvedOnly = false } = {},
 ) {
   const photo = await db
     .selectFrom("Photo")
@@ -256,6 +257,7 @@ export async function getPhotoById(
       ),
     ])
     .where("Photo.id", "=", photoId)
+    .$if(approvedOnly, query => query.where("Photo.status", "=", "APPROVED"))
     .executeTakeFirst();
 
   if (!photo) return null;

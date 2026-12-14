@@ -1,12 +1,13 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import React, { useState, useMemo, useEffect, useRef, memo, useCallback, useDeferredValue } from "react";
+import ScrollRail from "@/components/ScrollRail";
+import React, { startTransition, ViewTransition, useState, useMemo, useEffect, useRef, memo, useCallback, useDeferredValue } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  ArrowLeft, 
+
   Heart, 
   Plus, 
   ChevronLeft, 
@@ -26,7 +27,7 @@ import {
   LayoutGrid,
   Grid3X3,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import NavigationHint from "./NavigationHint";
 import SubmitPhotoModal from "@/components/SubmitPhotoModal";
 import { getApprovedPhotos } from "@/lib/api/photos";
 
@@ -58,8 +59,8 @@ const PhotoCard = memo(function PhotoCard({
   onRequireAgeVerification,
   layoutMode,
 }: PhotoCardProps) {
-  const router = useRouter();
   const [nsfwRevealed, setNsfwRevealed] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
   const cam = photo.camera?.trim();
   const foc = photo.focalLength?.trim();
   const apt = photo.aperture?.trim();
@@ -80,21 +81,18 @@ const PhotoCard = memo(function PhotoCard({
 
   return (
     <article 
-      className={`photo-card-optimized break-inside-avoid ${layoutMode === "compact" ? "mb-6 sm:mb-8" : "mb-16 sm:mb-24"} relative group rounded-3xl overflow-hidden bg-(--surface) border border-white/10 shadow-xl hover:shadow-2xl hover:border-white/25 transition-transform duration-300 text-left cursor-pointer`}
-      onClick={() => {
-        if (showBlur) return;
-        router.push(`/photos/${photo.id}`);
-      }}
+      className={`photo-card-optimized break-inside-avoid ${layoutMode === "compact" ? "mb-3" : "mb-5"} relative group rounded-md overflow-hidden bg-(--surface) text-left cursor-pointer`}
     >
       <div className="relative w-full aspect-[4/5] overflow-hidden bg-(--surface-2)">
-        {isOptimizable ? (
+        {isOptimizable && !imageFailed ? (
           <Image
             src={photo.url}
             alt={photo.title || "Gallery Item"}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1536px) 33vw, 25vw"
             loading={index < 4 ? "eager" : "lazy"}
-            priority={index < 2}
+            fetchPriority={index < 2 ? "high" : "auto"}
+            onError={() => setImageFailed(true)}
             className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
               showBlur ? "blur-2xl scale-110 select-none" : ""
             }`}
@@ -109,6 +107,13 @@ const PhotoCard = memo(function PhotoCard({
               showBlur ? "blur-2xl scale-110 select-none" : ""
             }`}
           />
+        )}
+
+        {!showBlur && (
+          <Link className="open-print" href={`/photos/${photo.id}`}
+            aria-label={`Open ${photo.title || "photograph"}`}>
+            <NavigationHint />
+          </Link>
         )}
 
         {showBlur && (
@@ -137,7 +142,7 @@ const PhotoCard = memo(function PhotoCard({
           </div>
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/20 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4 sm:p-6 text-white pointer-events-auto sm:pointer-events-none sm:group-hover:pointer-events-auto">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/25 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4 sm:p-6 text-white pointer-events-none sm:group-focus-within:opacity-100">
           
           <div className="flex items-center justify-between gap-2" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-2.5">
@@ -154,7 +159,7 @@ const PhotoCard = memo(function PhotoCard({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="pointer-events-auto relative z-10 flex items-center gap-1.5 sm:gap-2">
               <button
                 onClick={(e) => onToggleFavorite(photo.id, e)}
                 title={isFavorited ? "Remove from saved" : "Save to favorites"}
@@ -183,7 +188,7 @@ const PhotoCard = memo(function PhotoCard({
           </div>
 
           <div className="flex flex-col gap-2" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-sm sm:text-base font-bold text-white line-clamp-1 drop-shadow-md">
+            <h3 className="text-xl sm:text-2xl text-white line-clamp-1 drop-shadow-md">
               {photo.title || "Untitled Capture"}
             </h3>
 
@@ -228,108 +233,6 @@ const PhotoCard = memo(function PhotoCard({
   );
 });
 
-const TimelineScrubber = memo(function TimelineScrubber() {
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const timelineRef = useRef<HTMLElement>(null);
-  const isDraggingRef = useRef(false);
-
-  useEffect(() => {
-    let ticking = false;
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-          if (totalHeight > 0) {
-            const progress = (window.scrollY / totalHeight) * 100;
-            setScrollProgress(progress);
-          }
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const updateScrollFromClientY = (clientY: number) => {
-    if (!timelineRef.current) return;
-    const rect = timelineRef.current.getBoundingClientRect();
-    const height = rect.height;
-    const offsetY = clientY - rect.top;
-    let percentage = (offsetY / height) * 100;
-    percentage = Math.max(0, Math.min(100, percentage));
-
-    const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-    if (totalHeight > 0) {
-      const targetY = (percentage / 100) * totalHeight;
-      window.scrollTo({ top: targetY, behavior: "auto" });
-    }
-  };
-
-  const handlePointerDown = (e: React.PointerEvent) => {
-    isDraggingRef.current = true;
-    setIsDragging(true);
-    updateScrollFromClientY(e.clientY);
-    try {
-      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    } catch {}
-  };
-
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (!isDraggingRef.current) return;
-    updateScrollFromClientY(e.clientY);
-  };
-
-  const handlePointerUp = (e: React.PointerEvent) => {
-    if (isDraggingRef.current) {
-      isDraggingRef.current = false;
-      setIsDragging(false);
-      try {
-        (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
-      } catch {}
-    }
-  };
-
-  return (
-    <aside
-      ref={timelineRef}
-      aria-label="Page scroll position scrubber"
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
-      className={`fixed right-4 sm:right-6 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col items-end justify-between h-[50vh] py-2 px-3 cursor-ns-resize touch-none select-none transition-opacity ${
-        isDragging ? "opacity-100 scale-105" : "opacity-75 hover:opacity-100"
-      }`}
-    >
-      {Array.from({ length: 150 }).map((_, i) => {
-        const tickProgress = (i / 149) * 100;
-        const distance = Math.abs(scrollProgress - tickProgress);
-        const isActive = distance < 2.0;
-        const isMajor = i % 15 === 0;
-        const isSemiMajor = i % 5 === 0;
-
-        return (
-          <span
-            key={i}
-            className={`rounded-full transition-all duration-150 ease-out pointer-events-none ${
-              isActive 
-                ? "w-8 h-[2.5px] bg-(--accent) shadow-[0_0_15px_var(--accent)] scale-125" 
-                : isMajor
-                ? "w-5 h-[1.5px] bg-[var(--text)]/60"
-                : isSemiMajor
-                ? "w-3.5 h-[1.2px] bg-[var(--text)]/35"
-                : "w-2 h-[1px] bg-[var(--text)]/15"
-            }`}
-          />
-        );
-      })}
-    </aside>
-  );
-});
-
 const ScrollToTopButton = memo(function ScrollToTopButton() {
   const [showScrollTop, setShowScrollTop] = useState(false);
 
@@ -356,7 +259,7 @@ const ScrollToTopButton = memo(function ScrollToTopButton() {
           initial={{ opacity: 0, scale: 0.8, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.8, y: 15 }}
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          onClick={() => window.scrollTo({ top: 0, behavior: "auto" })}
           aria-label="Scroll to top"
           className="fixed bottom-6 right-6 z-40 p-3.5 rounded-2xl glass-panel text-(--text) hover:bg-(--accent) hover:text-(--bg) hover:border-(--accent) transition-all cursor-pointer"
         >
@@ -437,14 +340,14 @@ export default function PhotosClientView({
   }, []);
 
   const handleToggleLayout = useCallback(() => {
-    setLayoutMode((prev) => {
-      const nextMode = prev === "large" ? "compact" : "large";
-      try {
-        localStorage.setItem("astrospectrum_layout_mode", nextMode);
-      } catch (e) {}
-      return nextMode;
-    });
-  }, []);
+    const nextMode = layoutMode === "large" ? "compact" : "large";
+    startTransition(() => setLayoutMode(nextMode));
+    try {
+      localStorage.setItem("astrospectrum_layout_mode", nextMode);
+    } catch {
+      // The layout still changes when the browser blocks local storage.
+    }
+  }, [layoutMode]);
 
   const handleVerifyAge = useCallback(() => {
     setAgeVerified(true);
@@ -670,7 +573,7 @@ export default function PhotosClientView({
   }, [isSlideshowPlaying, lightboxPhotoId, filteredPhotos]);
 
   const selectedCategoryLabel = useMemo(() => {
-    if (!selectedCategory) return "All Categories";
+    if (!selectedCategory) return "Category";
     const found = categories.find((c) => c.value === selectedCategory);
     return found ? found.label : "Category";
   }, [selectedCategory, categories]);
@@ -678,54 +581,19 @@ export default function PhotosClientView({
   return (
     <div className="min-h-screen bg-(--bg) text-(--text) flex flex-col items-center selection:bg-(--accent) selection:text-(--bg)">
       
-      <style jsx global>{`
-        html {
-          scrollbar-width: none;
-        }
-        body::-webkit-scrollbar {
-          display: none;
-        }
-      `}</style>
-
-      <header className="sticky top-0 z-40 w-full border-b border-(--glass-border) bg-(--glass-nav-bg) backdrop-blur-2xl backdrop-saturate-180">
-        <div className="w-full px-6 sm:px-12 h-20 flex items-center justify-between">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.25em] text-(--text-dim) hover:text-(--text) transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Home
-          </Link>
-
-          <div className="flex items-center gap-4">
-            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-(--text-dim) hidden sm:inline">
-              Cinematic Archive
-            </span>
-            <button
-              onClick={() => setIsSubmitOpen(true)}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-(--text) text-(--bg) font-mono text-[10px] uppercase tracking-[0.2em] font-bold hover:bg-(--accent) transition-all shadow-xl hover:shadow-[0_0_25px_var(--accent)] cursor-pointer whitespace-nowrap"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Submit Photo</span>
-            </button>
+      <ScrollRail />
+      <div className="archive">
+        <header className="page-heading reveal">
+          <div>
+            <p className="eyebrow">Community archive</p>
+            <h1 className="display-title">Photo <em>gallery</em></h1>
           </div>
-        </div>
-      </header>
+          <button className="pill" onClick={() => setIsSubmitOpen(true)}>
+            Submit photo <Plus size={18} />
+          </button>
+        </header>
 
-      <TimelineScrubber />
-
-      <main className="flex-1 w-full max-w-[2200px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-20 flex flex-col items-center text-center gap-12">
-        
-        <div className="flex flex-col items-center gap-3.5 w-full max-w-4xl">
-          <h1 className="text-4xl sm:text-6xl font-black uppercase tracking-tight text-(--text)">
-            Gallery Archive
-          </h1>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-(--text-dim)">
-            cinematic captures and visual stories
-          </p>
-        </div>
-
-        <div className="w-full max-w-4xl flex flex-col sm:flex-row items-center gap-4 glass-panel p-4 rounded-3xl relative z-30">
+        <div className="archive-tools relative z-30">
           <div className="relative w-full flex-1">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-(--text-dim)" />
             <input
@@ -733,7 +601,7 @@ export default function PhotosClientView({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search gallery captures, locations, cameras..."
+              placeholder="Search photos, places or cameras"
               aria-label="Search gallery"
               className="w-full bg-(--surface-2) border border-white/10 rounded-2xl pl-11 pr-11 py-3.5 font-mono text-[11px] text-(--text) placeholder:text-(--text-muted) focus:outline-none focus:border-(--accent) transition-all shadow-inner"
             />
@@ -801,14 +669,14 @@ export default function PhotosClientView({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 mt-2.5 w-64 glass-dropdown rounded-3xl overflow-hidden z-50 p-2 flex flex-col text-left"
+                    className="absolute right-0 mt-2.5 w-64 max-h-[50svh] glass-dropdown rounded-xl overflow-hidden z-50 p-2 flex flex-col text-left"
                   >
                     <button
                       onClick={() => handleSelectCategory("")}
                       className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl font-mono text-[10px] uppercase tracking-wider transition-all cursor-pointer ${
                         !selectedCategory
                           ? "bg-white text-black font-bold shadow-md"
-                          : "text-zinc-300 hover:bg-zinc-900 hover:text-white"
+                          : "text-(--text-dim) hover:bg-(--surface-3) hover:text-(--text)"
                       }`}
                     >
                       <span>All Categories</span>
@@ -817,7 +685,7 @@ export default function PhotosClientView({
 
                     <div className="h-[1px] bg-zinc-800 my-1.5 mx-2" />
 
-                    <div className="overflow-y-auto space-y-1 pr-1">
+                    <div data-lenis-prevent className="overflow-y-auto space-y-1 pr-1">
                       {categories.map((cat) => {
                         const isSelected = selectedCategory === cat.value;
                         return (
@@ -827,7 +695,7 @@ export default function PhotosClientView({
                             className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl font-mono text-[10px] uppercase tracking-wider transition-all cursor-pointer ${
                               isSelected
                                 ? "bg-white text-black font-bold shadow-md"
-                                : "text-zinc-300 hover:bg-zinc-900 hover:text-white"
+                                : "text-(--text-dim) hover:bg-(--surface-3) hover:text-(--text)"
                             }`}
                           >
                             <span className="truncate">{cat.label}</span>
@@ -843,7 +711,12 @@ export default function PhotosClientView({
           </div>
         </div>
 
-        {filteredPhotos.length === 0 ? (
+        {!initialPhotos.length && !filteredPhotos.length && !searchQuery && !selectedCategory && !showFavoritesOnly ? (
+          <Link href="/creator/photos" className="collection-link">
+            <Image src="/photos/p12.jpg" alt="" fill sizes="90vw" />
+            <span>Explore selected <em>works</em> ↗</span>
+          </Link>
+        ) : filteredPhotos.length === 0 ? (
           <div className="w-full max-w-4xl border border-dashed border-white/20 rounded-3xl py-24 px-6 text-center flex flex-col items-center justify-center gap-5 bg-(--surface)/80 backdrop-blur-xl mt-6">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-(--text-muted)">
               No photos match your filter criteria.
@@ -856,24 +729,25 @@ export default function PhotosClientView({
             </button>
           </div>
         ) : (
-          <div className="w-full mt-6 px-2 sm:px-6">
+          <div className="w-full mt-8">
             <div className={`columns-1 ${
               layoutMode === "compact"
-                ? "sm:columns-3 lg:columns-4 xl:columns-6 gap-6 sm:gap-8 space-y-10 sm:space-y-14"
-                : "sm:columns-2 lg:columns-3 xl:columns-4 gap-8 sm:gap-12 space-y-16 sm:space-y-24"
+                ? "sm:columns-3 lg:columns-4 xl:columns-6 gap-3"
+                : "sm:columns-2 lg:columns-3 xl:columns-4 gap-5"
             }`}>
               {filteredPhotos.map((photo, index) => (
-                <PhotoCard
-                  key={photo.id}
-                  photo={photo}
-                  index={index}
-                  isFavorited={favoriteSet.has(photo.id)}
-                  onToggleFavorite={toggleFavorite}
-                  onOpenLightbox={handleOpenLightbox}
-                  ageVerified={ageVerified}
-                  onRequireAgeVerification={handleRequireAgeVerification}
-                  layoutMode={layoutMode}
-                />
+                <ViewTransition key={photo.id} default="none" update="reframe">
+                  <PhotoCard
+                    photo={photo}
+                    index={index}
+                    isFavorited={favoriteSet.has(photo.id)}
+                    onToggleFavorite={toggleFavorite}
+                    onOpenLightbox={handleOpenLightbox}
+                    ageVerified={ageVerified}
+                    onRequireAgeVerification={handleRequireAgeVerification}
+                    layoutMode={layoutMode}
+                  />
+                </ViewTransition>
               ))}
             </div>
 
@@ -907,7 +781,7 @@ export default function PhotosClientView({
           </div>
         )}
 
-      </main>
+      </div>
 
       <ScrollToTopButton />
 

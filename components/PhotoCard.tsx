@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import React, { memo } from "react";
+import React, { memo, ViewTransition } from "react";
 import Link from "next/link";
 import { CATEGORIES } from "../data/photos";
 import { MapPin } from "lucide-react";
@@ -29,20 +29,22 @@ const PhotoCard = memo(function PhotoCard({ photo, index }: PhotoCardProps) {
   const isAboveFold = index < 4;
 
   return (
-    <div className="block group relative h-full">
-      <article className="cursor-pointer overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-1)] shadow-lg transition-all duration-300 hover:border-[var(--border-hover)] hover:shadow-2xl flex flex-col h-full">
+    <div className="print-card block group relative h-full">
+      <article className="cursor-pointer overflow-hidden rounded-md bg-[var(--surface-1)] flex flex-col h-full">
         <div className="relative aspect-4/3 w-full overflow-hidden bg-[var(--surface-2)] flex flex-col justify-between">
           
           <Link href={`/creator/photos/${photo.id}`} className="absolute inset-0 z-0">
             {imageSource ? (
-              <img
-                src={imageSource}
-                alt={photo.title || "Photo"}
-                loading={isAboveFold ? "eager" : "lazy"}
-                decoding="async"
-                fetchPriority={index < 2 ? "high" : "auto"}
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
+              <ViewTransition name={`print-${photo.id}`} default="none" share="print">
+                <img
+                  src={imageSource}
+                  alt={photo.title || "Photo"}
+                  loading={isAboveFold ? "eager" : "lazy"}
+                  decoding="async"
+                  fetchPriority={index < 2 ? "high" : "auto"}
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              </ViewTransition>
             ) : (
               <div className="absolute inset-0 flex items-center justify-center text-[10px] uppercase text-[var(--text-muted)] tracking-widest">
                 Missing Image Source
@@ -53,7 +55,7 @@ const PhotoCard = memo(function PhotoCard({ photo, index }: PhotoCardProps) {
           <div className="relative z-10 flex items-center justify-between p-3 pointer-events-none">
             {photo.category && photo.category !== "OTHER" && categoryMeta ? (
               <span className="text-[9px] font-black uppercase tracking-[0.16em] glass-pill text-white/95 px-2.5 py-1 rounded-md">
-                {categoryMeta.icon} {photo.category}
+                {photo.category}
               </span>
             ) : <span />}
             
@@ -66,13 +68,13 @@ const PhotoCard = memo(function PhotoCard({ photo, index }: PhotoCardProps) {
             <div className="flex items-end justify-between gap-2 sm:gap-3">
               <div className="flex flex-col min-w-0 flex-1">
                 {photo.location && (
-                  <div className="flex items-center gap-1.5 text-[9px] sm:text-[10px] uppercase tracking-[0.16em] text-[var(--accent)] mb-1">
+                  <div className="flex items-center gap-1.5 text-[9px] sm:text-[10px] uppercase tracking-[0.16em] text-white mb-1">
                     <MapPin size={11} className="shrink-0 sm:w-3 sm:h-3" />
                     <span className="truncate">{photo.location}</span>
                   </div>
                 )}
                 <Link href={`/creator/photos/${photo.id}`} className="pointer-events-auto">
-                  <h3 className="text-white font-bold uppercase text-xs sm:text-base tracking-tight leading-snug line-clamp-1 group-hover:text-[var(--accent)] transition-colors">
+                  <h3 className="text-white text-2xl sm:text-3xl tracking-tight leading-snug line-clamp-1 group-hover:text-white transition-colors">
                     {photo.title}
                   </h3>
                 </Link>

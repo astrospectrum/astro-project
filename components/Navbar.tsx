@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import NavigationHint from "./NavigationHint";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
-import { Menu, X, User as UserIcon, Edit3, Check, Loader2 } from "lucide-react";
+import { ArrowUpRight, Menu, X, User as UserIcon, Edit3, Check, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import dynamic from "next/dynamic";
 import UserSearchTrigger from "@/components/UserSearchTrigger";
@@ -34,19 +35,9 @@ interface NavLinkProps {
 }
 
 const NavLink = ({ href, children, active }: NavLinkProps) => (
-  <Link 
-    href={href} 
-    className={`relative flex items-center h-full text-[11px] uppercase tracking-[0.2em] transition-all duration-300 ${
-      active ? "text-[var(--accent)] font-bold" : "text-[var(--text-dim)] hover:text-[var(--text)] font-medium"
-    }`}
-  >
-    <span>{children}</span>
-    {active && (
-      <motion.span 
-        layoutId="activeNav"
-        className="absolute bottom-3 left-0 right-0 h-[2px] bg-[var(--accent)] rounded-full shadow-[0_0_8px_var(--accent)]" 
-      />
-    )}
+  <Link href={href} className="nav-link" aria-current={active ? "page" : undefined}>
+    {children}
+    <NavigationHint />
   </Link>
 );
 
@@ -55,6 +46,12 @@ export default function Navbar() {
   const user = session?.user;
   const pathname = usePathname();
   const router = useRouter();
+  const pages = [
+    { href: "/", label: "Home" },
+    { href: "/photos", label: "Gallery" },
+    { href: "/leaderboard", label: "Leaderboard" },
+    ...(user ? [{ href: "/creator/photos", label: "Selected works" }] : []),
+  ];
   
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -111,60 +108,32 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-out ${
-        scrolled 
-          ? "bg-[var(--glass-nav-bg)] backdrop-blur-2xl backdrop-saturate-180 border-b border-[var(--glass-border)] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.3)]" 
-          : "bg-gradient-to-b from-[var(--bg)]/85 via-[var(--bg)]/35 to-transparent backdrop-blur-md"
-      }`}>
-        <div className="flex items-center justify-between h-[68px] w-full px-3 sm:px-6">
-          <Link href="/" className="flex items-center h-full text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] hover:opacity-80 transition-opacity shrink-0">
-            <span>Astro<span className="text-[var(--accent)]">spectrum</span></span>
+      <nav aria-label="Main" className={`masthead ${pathname === "/" && !scrolled && !mobileMenuOpen ? "overlay" : ""}`}>
+        <div className="mast-inner">
+          <Link href="/" className="logotype">
+            <svg aria-hidden="true" viewBox="0 0 40 40" width="34" height="34">
+              {Array.from({ length: 20 }, (_, i) => (
+                <path key={i} transform={`rotate(${18*i} 20 20)`} d="M20 1V16" stroke="currentColor" strokeWidth="2.1" />
+              ))}
+            </svg>
+            Astrospectrum
           </Link>
-
-          <div className="flex items-center h-full gap-1.5 sm:gap-3 shrink-0">
-            <div className="hidden lg:flex items-center h-full gap-6">
-              <NavLink href="/" active={pathname === "/"}>Gallery</NavLink> 
-              <NavLink href="/photos" active={pathname === "/photos"}>Photos</NavLink>
-              <NavLink href="/leaderboard" active={pathname === "/leaderboard"}>Leaderboard</NavLink>
-              {user && (
-                <NavLink href="/creator/photos" active={pathname === "/creator/photos"}>Author Photos</NavLink>
-              )}
-              <div className="flex items-center pl-4 border-l border-[var(--border)]">
-                <UserSearchTrigger />
-              </div>
+          <div className="nav-pages">
+            {pages.map(({ href, label }) => (
+              <NavLink key={href} href={href} active={pathname === href || pathname.startsWith(href + "/")}>
+                {label}
+              </NavLink>
+            ))}
+          </div>
+          <div className="flex items-center">
+            <UserSearchTrigger />
+            <ThemeToggle />
+            <div className="hidden lg:flex items-center ml-4">
+              {user ? <UserMenu user={user} /> : <Link href="/login" className="sign-in">Sign in<NavigationHint /></Link>}
             </div>
-
-            <div className="lg:hidden flex items-center shrink-0">
-              <UserSearchTrigger />
-            </div>
-
-            <div className="flex items-center shrink-0">
-              <ThemeToggle />
-            </div>
-
-            <div className="hidden md:flex items-center h-full gap-4 border-l border-[var(--border)] pl-4">
-              {status === "loading" ? (
-                <div className="h-8 w-16 animate-pulse rounded-md bg-[var(--surface-3)]" />
-              ) : user ? (
-                <div className="flex items-center h-full transition-transform hover:scale-105 duration-200">
-                  <UserMenu user={user} />
-                </div>
-              ) : (
-                <Link 
-                  href="/login" 
-                  className="inline-flex items-center justify-center bg-[var(--text)] px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--bg)] hover:bg-[var(--accent)] hover:text-white transition-all shadow-sm"
-                >
-                  Sign In
-                </Link>
-              )}
-            </div>
-
-            <button 
-              onClick={() => { setMobileMenuOpen(!mobileMenuOpen); setIsEditingProfile(false); }} 
-              className="lg:hidden flex items-center justify-center p-2 text-[var(--text)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] rounded-lg transition-colors cursor-pointer border border-[var(--border)] shrink-0 shadow-sm"
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? <X size={17} /> : <Menu size={17} />}
+            <button aria-expanded={mobileMenuOpen} aria-label="Toggle menu" className="nav-icon lg:hidden!"
+              onClick={() => { setMobileMenuOpen(!mobileMenuOpen); setIsEditingProfile(false); }}>
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
@@ -177,7 +146,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={{ opacity: 0, y: -15, filter: "blur(8px)" }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 top-[68px] z-40 flex flex-col bg-[var(--bg)]/98 backdrop-blur-3xl p-6 lg:hidden overflow-y-auto border-b border-[var(--border)] shadow-2xl"
+            data-lenis-prevent className="fixed inset-0 top-[var(--nav-height)] z-40 flex flex-col bg-[var(--bg)]/98 backdrop-blur-3xl p-6 lg:hidden overflow-y-auto border-b border-[var(--border)] shadow-2xl"
           >
             <div className="flex flex-col pb-6 border-b border-[var(--border)] gap-4">
               {status === "loading" ? (
@@ -199,7 +168,7 @@ export default function Navbar() {
                     <div className="flex flex-col items-center justify-center gap-3">
                       <div className="relative h-20 w-20 rounded-full border-2 border-[var(--border)] bg-[var(--surface-2)] flex items-center justify-center overflow-hidden shadow-inner">
                         <Image 
-                          src={newImage || "/default-avatar.png"} 
+                          src={newImage || "/default-avatar.jpg"}
                           alt="Avatar preview" 
                           fill
                           unoptimized
@@ -211,7 +180,7 @@ export default function Navbar() {
                         <UploadButton
                           endpoint="profileUploader"
                           appearance={{
-                            button: "bg-[var(--accent)] text-white font-mono text-xs font-bold uppercase tracking-wider px-6 py-2.5 rounded-xl cursor-pointer hover:opacity-90 transition-all shadow-md w-full",
+                            button: "bg-[var(--accent)] text-[var(--bg)] font-mono text-xs font-bold uppercase tracking-wider px-6 py-2.5 rounded-xl cursor-pointer hover:opacity-90 transition-all shadow-md w-full",
                             allowedContent: "hidden",
                             container: "w-full flex justify-center"
                           }}
@@ -241,7 +210,7 @@ export default function Navbar() {
                     <button 
                       type="submit" 
                       disabled={isSaving}
-                      className="w-full py-3 rounded-xl bg-[var(--text)] text-[var(--bg)] font-mono text-xs font-bold uppercase tracking-[0.15em] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 shadow-md"
+                      className="w-full py-3 rounded-xl bg-[var(--text)] text-[var(--bg)] font-mono text-xs font-bold uppercase tracking-[0.15em] hover:bg-[var(--accent)] hover:text-[var(--bg)] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 shadow-md"
                     >
                       {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
                       {isSaving ? "Saving..." : "Save Changes"}
@@ -271,14 +240,14 @@ export default function Navbar() {
                       </Link>
                       <button 
                         onClick={() => setIsEditingProfile(true)}
-                        className="flex items-center justify-center py-2.5 px-2 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/30 font-mono text-[10px] uppercase tracking-wider font-bold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer gap-1.5 text-center"
+                        className="flex items-center justify-center py-2.5 px-2 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/30 font-mono text-[10px] uppercase tracking-wider font-bold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--bg)] transition-all cursor-pointer gap-1.5 text-center"
                       >
                         <Edit3 size={12} />
                         Edit
                       </button>
                       <button 
                         onClick={() => signOut({ callbackUrl: '/' })}
-                        className="flex items-center justify-center py-2.5 px-2 rounded-xl bg-rose-500/10 border border-rose-500/30 font-mono text-[10px] uppercase tracking-wider font-bold text-rose-500 hover:bg-rose-500 hover:text-white transition-all cursor-pointer text-center"
+                        className="flex items-center justify-center py-2.5 px-2 rounded-xl bg-rose-500/10 border border-rose-500/30 font-mono text-[10px] uppercase tracking-wider font-bold text-rose-500 hover:bg-rose-500 hover:text-[var(--bg)] transition-all cursor-pointer text-center"
                       >
                         Log Out
                       </button>
@@ -289,8 +258,8 @@ export default function Navbar() {
                 <div className="flex flex-col gap-3.5 w-full">
                   <span className="text-[10px] uppercase tracking-widest text-[var(--text-muted)] font-medium">Welcome to Astrospectrum</span>
                   <Link 
-                    href="/login" 
-                    className="flex items-center justify-center bg-[var(--text)] px-5 py-3 rounded-xl text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--bg)] hover:bg-[var(--accent)] hover:text-white transition-all shadow-md"
+                    href="/login" onClick={() => setMobileMenuOpen(false)}
+                    className="pill"
                   >
                     Sign In
                   </Link>
@@ -298,34 +267,19 @@ export default function Navbar() {
               )}
             </div>
 
-            <div className="flex flex-col gap-5 pt-6">
-              <span className="text-[10px] uppercase tracking-[0.25em] text-[var(--text-muted)] font-black">Menu</span>
-              <div className="flex flex-col gap-4">
-                <Link href="/" className="text-sm uppercase tracking-[0.2em] font-semibold text-[var(--text)] flex items-center justify-between group py-1">
-                  <span>Gallery</span>
-                  <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--accent)]">→</span>
+            <div className="mobile-pages">
+              {pages.map(({ href, label }) => (
+                <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
+                  onClick={() => setMobileMenuOpen(false)}>
+                  {label} <ArrowUpRight size={22} />
                 </Link>
-                <Link href="/photos" className="text-sm uppercase tracking-[0.2em] font-semibold text-[var(--text)] flex items-center justify-between group py-1">
-                  <span>Photos</span>
-                  <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--accent)]">→</span>
-                </Link>
-                <Link href="/leaderboard" className="text-sm uppercase tracking-[0.2em] font-semibold text-[var(--text)] flex items-center justify-between group py-1">
-                  <span>Leaderboard</span>
-                  <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--accent)]">→</span>
-                </Link>
-                {user && (
-                  <Link href="/creator/photos" className="text-sm uppercase tracking-[0.2em] font-semibold text-[var(--accent)] flex items-center justify-between group py-1">
-                    <span>Author Photos</span>
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--accent)]">→</span>
-                  </Link>
-                )}
-              </div>
+              ))}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
       
-      <div className="h-[68px]" />
+      {pathname !== "/" && <div className="nav-space" />}
     </>
   );
 }

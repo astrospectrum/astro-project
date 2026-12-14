@@ -1,0 +1,169 @@
+:root {
+  --ease-print: cubic-bezier(.2, .78, .18, 1);
+}
+
+.frame-outline {
+  position: absolute;
+  inset: -5px;
+  border: 1px solid white;
+  border-radius: 9px;
+  pointer-events: none;
+}
+.title-mask, .title-mask > * { display: block; }
+.counter strong { font-weight: 400; }
+.nav-link, .sign-in, .feature .pill { position: relative; }
+.navigation-hint {
+  position: absolute;
+  bottom: 1px;
+  left: 25%;
+  width: 50%;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.filmstrip button[aria-busy=true]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff6;
+  border-top-color: white;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the live controls available while the browser composites the snapshots. */
+  ::view-transition { pointer-events: none; }
+  body:not(:has(.page-stage[data-viewer])) .masthead { view-transition-name: masthead; }
+  ::view-transition-group(.reframe) {
+    animation-duration: .48s;
+    animation-timing-function: var(--ease-print);
+  }
+  ::view-transition-group(masthead) { animation: none; z-index: 10; }
+  ::view-transition-old(masthead) { display: none; }
+  ::view-transition-new(masthead) { animation: none; }
+  ::view-transition-old(.page-out) {
+    animation: page-depart .3s ease-in both;
+  }
+  ::view-transition-new(.page-in) {
+    animation: page-develop .56s var(--ease-print) both;
+  }
+  ::view-transition-group(.print) {
+    z-index: 5;
+    animation-duration: .62s;
+    animation-timing-function: var(--ease-print);
+  }
+  ::view-transition-image-pair(.print) { overflow: clip; border-radius: 8px; }
+  ::view-transition-old(.print), ::view-transition-new(.print) {
+    height: 100%;
+    object-fit: cover;
+    animation-duration: .55s;
+  }
+  @supports not (view-transition-class: page-in) {
+    .page-stage { animation: develop .45s var(--ease-print); }
+  }
+  .navigation-hint { animation: pending .8s .15s ease-in-out infinite alternate backwards; }
+  .filmstrip button[aria-busy=true]::after { animation: wind .8s .12s linear infinite backwards; }
+
+  /* Each line clears a separate mask, including the descenders and italic overhang. */
+  .title-mask { animation: uncover .84s var(--ease-print) backwards; }
+  .title-mask > * { animation: typeset .85s var(--ease-print) backwards; }
+  .title-mask:nth-child(2), .title-mask:nth-child(2) > * { animation-delay: .09s; }
+  .feature .eyebrow::before, .page-heading .eyebrow::before {
+    transform-origin: left;
+    animation: measure .8s var(--ease-print) backwards;
+  }
+  .feature .caption { animation: reveal .6s .22s var(--ease-print) backwards; }
+  .feature .pill { animation: develop .65s .28s var(--ease-print) backwards; }
+  .counter strong { animation: count-in .5s var(--ease-print); }
+  .filmstrip button { animation: develop .6s var(--ease-print) backwards; }
+  .filmstrip button:nth-child(2), .mobile-pages a:nth-child(2) { animation-delay: .06s; }
+  .filmstrip button:nth-child(3), .mobile-pages a:nth-child(3) { animation-delay: .12s; }
+  .filmstrip button:nth-child(4), .mobile-pages a:nth-child(4) { animation-delay: .18s; }
+  .filmstrip button:nth-child(5) { animation-delay: .24s; }
+  .mobile-pages a { animation: develop .54s var(--ease-print) backwards; }
+  .theme-switch svg { animation: dial .55s var(--ease-print); }
+  .exposure img { animation: settle 3.2s var(--ease-print); }
+  .login-photo img { animation: settle 2.2s var(--ease-print); }
+  .login-photo p { animation: develop .72s .16s var(--ease-print) backwards; }
+  .rankings .grid a { animation: develop .68s .18s var(--ease-print) backwards; }
+  .rankings .grid a:nth-child(2) { animation-delay: .06s; }
+  .rankings .grid a:nth-child(3) { animation-delay: .26s; }
+
+  @supports (animation-timeline: view()) {
+    :is(.print-card, .photo-card-optimized, .legal section, .credits > div) {
+      animation: print-entry linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 38%;
+    }
+    .negative {
+      animation: landscape-drift linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pill svg, .advance svg, .credits a svg, .mobile-pages svg {
+      transition: translate .38s var(--ease-print), rotate .48s var(--ease-print);
+    }
+    .feature .pill:hover svg, .credits a:hover svg, .mobile-pages a:hover svg { translate: 3px -3px; }
+    .page-heading .pill:hover svg { rotate: 90deg; }
+    .advance button:first-child:hover svg { translate: -4px 0; }
+    .advance button:nth-child(2):hover svg { translate: 4px 0; }
+    .advance button:active, .filmstrip button:active { scale: .94; }
+    .photo-card-optimized h3 { transition: translate .5s var(--ease-print); translate: 0 9px; }
+    .photo-card-optimized:hover h3 { translate: 0; }
+    .print-card img, .photo-card-optimized img { transition-duration: .85s; transition-timing-function: var(--ease-print); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  ::view-transition-old(*) { display: none; }
+  .logotype:hover svg, .pill:hover, .filmstrip button:hover { transform: none; }
+}
+
+@keyframes page-depart {
+  to { opacity: 0; translate: 0 -24px; }
+}
+@keyframes page-develop {
+  from { opacity: 0; translate: 0 46px; }
+  65% { opacity: 1; }
+}
+@keyframes develop {
+  from { opacity: 0; translate: 0 20px; }
+}
+@keyframes typeset {
+  from { transform: translateY(85%) rotate(3deg); }
+}
+@keyframes uncover {
+  from { clip-path: inset(-30% -15% 100% -15%); }
+  to { clip-path: inset(-30% -15% -30% -15%); }
+}
+@keyframes measure { from { scale: 0 1; } }
+@keyframes settle { from { scale: 1.065; } }
+@keyframes count-in { from { translate: 0 55%; opacity: 0; } }
+@keyframes dial { from { rotate: -90deg; scale: .6; } }
+@keyframes wind { to { rotate: 360deg; } }
+@keyframes pending {
+  from { opacity: 0; scale: .1 1; }
+  to { opacity: 1; scale: 1 1; }
+}
+@keyframes print-entry {
+  from { opacity: .18; translate: 0 26px; clip-path: inset(0 0 12% 0); }
+  to { opacity: 1; translate: 0; clip-path: inset(0); }
+}
+@keyframes landscape-drift { to { translate: 0 14%; } }
+
+.open-print { position: absolute; inset: 0; z-index: 1; }
+.open-print:focus-visible { outline: 2px solid white; outline-offset: -5px; }
+.open-print .navigation-hint {
+  bottom: 12px;
+  color: white;
+  box-shadow: 0 1px 5px #0008;
+}
+.open-print:has(.navigation-hint) { background: #02111030; }

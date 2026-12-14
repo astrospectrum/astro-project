@@ -1,225 +1,132 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import NavigationHint from "@/components/NavigationHint";
+import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion, useSpring } from "framer-motion";
 
-export default function CinematicLandingPage() {
-  const [isLightMode, setIsLightMode] = useState(false);
+const collection = [
+  { src: "/hero.jpg", title: "A Quiet", emphasis: "Forest", caption: "Lapland, Finland", alt: "Aurora over a snow-covered forest", location: true },
+  { src: "/photos/p18.jpg", title: "Veil of", emphasis: "Mist", caption: "Mountain landscape", alt: "Low clouds gathering around a mountain peak" },
+  { src: "/photos/p1.jpg", title: "Spring", emphasis: "Bloom", caption: "Kyoto, Japan", alt: "Pink blossoms against the spring sky", location: true },
+  { src: "/photos/p15.jpg", title: "Sacred", emphasis: "Geometry", caption: "Architectural studies", alt: "Looking up at an ornate dome" },
+  { src: "/photos/p23.jpg", title: "Last", emphasis: "Light", caption: "Sunset studies", alt: "A dark ridge beneath a golden sunset" },
+];
 
-  useEffect(() => {
-    const root = document.documentElement;
+const count = collection.length;
+const number = (value: number) => String(value).padStart(2, "0");
 
-    const checkTheme = () => {
-      const storedTheme = typeof window !== "undefined" ? localStorage.getItem("theme") : null;
-      
-      const isLight = 
-        storedTheme === "light" ||
-        root.classList.contains("light") || 
-        root.classList.contains("theme-light") ||
-        root.getAttribute("data-theme") === "light" || 
-        ((!storedTheme && !root.classList.contains("dark")) && window.matchMedia("(prefers-color-scheme: light)").matches);
+export default function Home() {
+  const [index, setIndex] = useState(0);
+  const [request, setRequest] = useState({ index: 0, origin: "65% 50%" });
+  const panX = useSpring(0, { stiffness: 55, damping: 21 });
+  const panY = useSpring(0, { stiffness: 55, damping: 21 });
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const reduced = useReducedMotion();
+  const photo = collection[index];
 
-      setIsLightMode(isLight);
-    };
-
-    checkTheme();
-
-    const observer = new MutationObserver(checkTheme);
-    observer.observe(root, { attributes: true, attributeFilter: ["class", "data-theme"] });
-
-    window.addEventListener("storage", checkTheme);
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: light)");
-    mediaQuery.addEventListener("change", checkTheme);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("storage", checkTheme);
-      mediaQuery.removeEventListener("change", checkTheme);
-    };
-  }, []);
-
-
-  const heroPhoto = isLightMode
-    ? {
-        title: "Blooming Sakura",
-        location: "Kyoto, Japan",
-        url: "/photos/p1.jpg",
-        description: "Soft pink petals unfurling under the morning sun. A delicate moment of spring awakening in quiet elegance.",
-      }
-    : {
-        title: "A quiet Forest",
-        location: "Finland Lapland",
-        url: "/hero.jpg",
-        description: "A quiet, freezing forest under the northern lights. A look at starry skies, cold trees, and deep peace.",
-      };
-
-
-  const timelineRef = useRef<HTMLElement>(null);
-  const isDraggingRef = useRef(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [isDraggingTimeline, setIsDraggingTimeline] = useState(false);
-
+  function step(amount: number) {
+    setRequest(current => ({
+      index: (current.index + amount + count) % count,
+      origin: amount > 0 ? "85% 55%" : "15% 55%",
+    }));
+  }
 
   useEffect(() => {
-    let ticking = false;
-
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-          if (totalHeight > 0) {
-            const progress = (window.scrollY / totalHeight) * 100;
-            setScrollProgress(progress);
-          }
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    function navigate(event: KeyboardEvent) {
+      if (event.altKey || event.metaKey || event.ctrlKey || event.defaultPrevented ||
+          (event.target as HTMLElement).closest("input,textarea,select,[contenteditable],nav,[role=dialog]")) return;
+      if (event.key === "ArrowLeft") step(-1);
+      if (event.key === "ArrowRight") step(1);
+    }
+    window.addEventListener("keydown", navigate);
+    return () => window.removeEventListener("keydown", navigate);
   }, []);
-
-
-  const updateScrollFromClientY = (clientY: number) => {
-    if (!timelineRef.current) return;
-    const rect = timelineRef.current.getBoundingClientRect();
-    const height = rect.height;
-    const offsetY = clientY - rect.top;
-    let percentage = (offsetY / height) * 100;
-    percentage = Math.max(0, Math.min(100, percentage));
-
-    const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-    if (totalHeight > 0) {
-      const targetY = (percentage / 100) * totalHeight;
-      window.scrollTo({ top: targetY, behavior: "auto" });
-    }
-  };
-
-  const handlePointerDown = (e: React.PointerEvent) => {
-    isDraggingRef.current = true;
-    setIsDraggingTimeline(true);
-    updateScrollFromClientY(e.clientY);
-    try {
-      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    } catch (err) {}
-  };
-
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (!isDraggingRef.current) return;
-    updateScrollFromClientY(e.clientY);
-  };
-
-  const handlePointerUp = (e: React.PointerEvent) => {
-    if (isDraggingRef.current) {
-      isDraggingRef.current = false;
-      setIsDraggingTimeline(false);
-      try {
-        (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
-      } catch (err) {}
-    }
-  };
 
   return (
-    <div className="relative min-h-screen bg-(--bg) text-(--text) flex flex-col justify-between overflow-hidden selection:bg-(--accent) selection:text-(--bg)">
+    <section className="exhibition" aria-label="Featured photography" aria-roledescription="carousel"
+      onPointerMove={event => {
+        if (reduced || event.pointerType !== "mouse") return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        panX.set((0.5 - event.clientX / bounds.width) * 22);
+        panY.set((0.5 - (event.clientY - bounds.top) / bounds.height) * 16);
+      }}
+      onPointerLeave={() => { panX.set(0); panY.set(0); }}
+      onTouchStart={({ touches }) => {
+        touch.current = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : null;
+      }}
+      onTouchEnd={({ changedTouches }) => {
+        if (!touch.current) return;
+        const dx = changedTouches[0].clientX - touch.current.x;
+        const dy = changedTouches[0].clientY - touch.current.y;
+        if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 1.5)) step(dx < 0 ? 1 : -1);
+        touch.current = null;
+      }}>
+      {/* Keep the previous print visible until the requested image is decoded. */}
+      {request.index !== index && (
+        <Image key={request.index} src={collection[request.index].src} alt="" fill
+          className="invisible pointer-events-none" sizes="100vw" loading="eager"
+          onLoad={() => setIndex(request.index)}
+          onError={() => setRequest({ ...request, index })} />
+      )}
+      <motion.div className="negative" style={reduced ? undefined : { x: panX, y: panY }}>
+        <AnimatePresence initial={false}>
+          <motion.div className="exposure" key={photo.src}
+            initial={{ clipPath: `circle(0% at ${request.origin})` }}
+            animate={{ clipPath: `circle(150% at ${request.origin})` }}
+            exit={{ opacity: 0, transition: { delay: reduced ? 0 : 0.65, duration: 0 } }}
+            transition={{ duration: reduced ? 0 : 0.85, ease: [0.65, 0, 0.15, 1] }}>
+            <Image src={photo.src} alt={photo.alt} fill sizes="100vw" loading="eager" fetchPriority="high" />
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
 
-      <style jsx global>{`
-        html {
-          scrollbar-width: none;
-        }
-        body::-webkit-scrollbar {
-          display: none;
-        }
-      `}</style>
-
-      <aside
-        ref={timelineRef}
-        aria-label="Page scroll position scrubber"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        className={`fixed right-4 sm:right-7 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col items-end justify-between h-[50vh] py-2 px-2 cursor-ns-resize touch-none select-none transition-opacity ${
-          isDraggingTimeline ? "opacity-100 scale-[1.02]" : "opacity-90 hover:opacity-100"
-        }`}
-      >
-        {Array.from({ length: 150 }).map((_, i) => {
-          const tickProgress = (i / 149) * 100;
-          const distance = Math.abs(scrollProgress - tickProgress);
-          const isActive = distance < 2.0;
-          const isMajor = i % 15 === 0;
-          const isSemiMajor = i % 5 === 0;
-
-          return (
-            <span
-              key={i}
-              className={`rounded-full transition-transform duration-150 ease-out pointer-events-none ${
-                isActive 
-                  ? "w-7 h-[2.5px] bg-(--accent) shadow-[0_0_12px_var(--accent)] scale-125" 
-                  : isMajor
-                  ? "w-4.5 h-[1.5px] bg-(--text) opacity-50"
-                  : isSemiMajor
-                  ? "w-3 h-[1.2px] bg-(--text-muted) opacity-35"
-                  : "w-1.5 h-[1px] bg-(--text-dim) opacity-20"
-              }`}
-            />
-          );
-        })}
-      </aside>
-
-      <section className="relative w-full h-screen flex flex-col justify-between p-6 sm:p-12 lg:p-16">
-        
-        <div className="absolute inset-0 z-0 overflow-hidden">
-          <Image
-            key={heroPhoto.url}
-            src={heroPhoto.url}
-            alt={heroPhoto.title}
-            fill
-            priority
-            fetchPriority="high"
-            sizes="(max-width: 1920px) 100vw, 1920px"
-            className="object-cover scale-105 filter brightness-90 contrast-110 transition-transform duration-1000 ease-out hover:scale-100"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-black/60" />
-        </div>
-
-        {/* Top Minimal Branding */}
-        <div className="relative z-20 w-full flex justify-between items-center pt-2 font-mono text-[11px] tracking-[0.25em] uppercase text-white/60">
-          <span>Sardor Sunatullayev</span>
-          <span>{heroPhoto.location}</span>
-        </div>
-
-        {/* Hero Content & Action Bar */}
-        <div className="relative z-20 w-full flex flex-col sm:flex-row sm:items-end justify-between gap-8 pb-6">
-          
-          {/* Left Side: Clean Title & Minimal Description */}
-          <div className="flex flex-col gap-4 max-w-xl w-full">
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-light uppercase tracking-tight text-white font-serif">
-              {heroPhoto.title}
+      <div className="feature">
+        <p className="eyebrow">Featured photograph</p>
+        <div aria-live="polite" aria-atomic="true">
+          <div key={index}>
+            <h1>
+              <span className="title-mask"><span>{photo.title}</span></span>{" "}
+              <span className="title-mask"><em>{photo.emphasis}</em></span>
             </h1>
-            <p className="text-xs sm:text-sm text-white/70 font-mono tracking-wider max-w-md leading-relaxed">
-              {heroPhoto.description}
-            </p>
+            <p className="caption">{photo.location && <MapPin size={16} strokeWidth={1.6} />} {photo.caption}</p>
           </div>
-
-          {/* Right Side: Clean Action Button */}
-          <div className="flex flex-col items-center sm:items-end shrink-0 w-full sm:w-auto">
-            <Link
-              href="/photos"
-              className="group inline-flex items-center justify-center gap-4 px-8 py-4 rounded-xl bg-(--accent) text-(--bg) font-bold text-xs uppercase tracking-[0.2em] shadow-lg hover:scale-[1.02] transition-transform duration-300 w-full sm:w-auto"
-            >
-              <span>Enter Gallery</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-          </div>
-
         </div>
+        <Link className="pill" href="/photos">Explore gallery <ArrowUpRight size={18} /><NavigationHint /></Link>
+      </div>
 
-      </section>
-
-    </div>
+      <div className="film-controls">
+        <div className="advance">
+          <button aria-label="Previous photograph" onClick={() => step(-1)}><ArrowLeft /></button>
+          <button aria-label="Next photograph" onClick={() => step(1)}><ArrowRight /></button>
+          <div className="counter" aria-hidden="true">
+            <strong key={index}>{number(index + 1)}</strong>
+            <span><i style={{ width: ((index + 1) / count) * 100 + "%" }} /></span>
+            <b>{number(count)}</b>
+          </div>
+        </div>
+        <div className="filmstrip">
+          {collection.map((item, i) => (
+            <button key={item.src} aria-label={item.title + " " + item.emphasis} aria-pressed={index === i}
+              aria-busy={request.index === i && index !== i}
+              onClick={event => {
+                const thumb = event.currentTarget.getBoundingClientRect();
+                const stage = event.currentTarget.closest("section")!.getBoundingClientRect();
+                const x = (thumb.left + thumb.width / 2 - stage.left) / stage.width;
+                const y = (thumb.top + thumb.height / 2 - stage.top) / stage.height;
+                setRequest({ index: i, origin: `${x * 100}% ${y * 100}%` });
+              }}>
+              {index === i && (
+                <motion.span className="frame-outline" layoutId="selected-frame"
+                  transition={{ type: "spring", stiffness: 300, damping: 30 }} />
+              )}
+              <Image fill src={item.src} alt="" sizes="100px" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

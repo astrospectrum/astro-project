@@ -53,35 +53,17 @@ export default async function AdminPage() {
   }));
 
   return (
-    <main className="min-h-screen bg-(--bg) text-(--text) selection:bg-(--accent)/30 pt-28 pb-32 relative overflow-hidden flex flex-col items-center">
+    <main className="min-h-screen bg-(--bg) text-(--text) selection:bg-(--accent)/30 pt-14 pb-32 relative overflow-hidden flex flex-col items-center">
       
-      {/* Cinematic Background Gradients */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-b from-(--accent)/10 via-(--accent)/5 to-transparent blur-[140px] pointer-events-none rounded-full" />
-      <div className="absolute -bottom-32 right-[-10%] w-[600px] h-[600px] bg-(--accent)/5 blur-[160px] pointer-events-none rounded-full" />
-
       {/* Center Container Wrapper */}
       <div className="w-full max-w-6xl mx-auto px-6 relative z-10 flex flex-col items-center">
         
         {/* Editorial Header Section */}
         <header className="w-full mb-16 flex flex-col items-center text-center">
           
-          {/* Status Pill */}
-          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-(--surface-2) border border-(--border) backdrop-blur-xl shadow-lg mb-6">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-(--accent) opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-(--accent)"></span>
-            </span>
-            <span className="text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-(--text)">
-              Root Clearance // {dbUser.name || "Admin"}
-            </span>
-          </div>
-
-          <h1 className="text-5xl sm:text-7xl font-black tracking-tighter uppercase mb-4 text-(--text)">
-            Control Center
-          </h1>
-          <p className="text-(--text-dim) text-xs sm:text-sm max-w-md font-medium tracking-wide">
-            Manage archival assets, curate community dialogue, and oversee database integrity across AstroSpectrum.
-          </p>
+          <p className="eyebrow">Admin · {dbUser.name || "Astrospectrum"}</p>
+          <h1 className="display-title">Control <em>center</em></h1>
+          <p className="text-(--text-dim)">Review photos, manage comments and oversee accounts.</p>
 
           {/* Metric Ticker Bar */}
           <div className="flex flex-wrap items-center justify-center gap-6 mt-8 py-3 px-6 rounded-2xl bg-(--surface) border border-(--border) backdrop-blur-2xl shadow-md">

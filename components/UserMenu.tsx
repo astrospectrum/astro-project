@@ -52,7 +52,7 @@ export default function UserMenu({ user }: UserMenuProps) {
         className="rounded-full overflow-hidden border-2 border-(--border) hover:border-(--accent) transition-all duration-300 w-9 h-9 flex items-center justify-center bg-(--surface) cursor-pointer"
         title="Account menu"
       >
-        <img src={imageUrl || "/default-avatar.png"} className="w-full h-full object-cover" alt="Avatar" />
+        <img src={imageUrl || "/default-avatar.jpg"} className="w-full h-full object-cover" alt="Avatar" />
       </button>
 
       {isOpen && (
