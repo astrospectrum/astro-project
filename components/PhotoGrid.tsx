@@ -1,26 +1,14 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 import React, { useState, useMemo, useCallback } from "react";
-import { CATEGORIES, type PhotoCategory } from "../data/photos";
+import { CATEGORIES, type PhotoCategory, type PhotoItem } from "../data/photos";
 import { ChevronDown, X } from "lucide-react";
 import PhotoCard from "./PhotoCard";
 
-type PhotoType = {
-  id: number;
-  url?: string;
-  src?: string;
-  imageUrl?: string; 
-  image_url?: string; 
-  title: string;
-  location?: string | null;
-  coordinates?: string | null;
-  category?: string | null;
-};
-
 const PAGE_SIZE = 20;
 
-export default function PhotoGrid({ initialPhotos }: { initialPhotos?: PhotoType[] }) {
-  const allPhotos = (initialPhotos || []) as PhotoType[];
+export default function PhotoGrid({ initialPhotos }: { initialPhotos?: PhotoItem[] }) {
+  const allPhotos = (initialPhotos || []) as PhotoItem[];
   const [activeCategory, setActiveCategory] = useState<PhotoCategory | "ALL">("ALL");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -56,16 +44,17 @@ export default function PhotoGrid({ initialPhotos }: { initialPhotos?: PhotoType
   }, []);
 
   return (
-    <section className="py-8">
+    <section className="portfolio-grid">
       {/* Category Filter Bar */}
       <div className="mb-6 overflow-x-auto pb-2 scrollbar-none">
         <div className="flex gap-2 min-w-max">
-          {CATEGORIES.map(cat => {
+          {CATEGORIES.filter(cat => categoryCounts.has(cat.value)).map(cat => {
             const count = categoryCounts.get(cat.value) || 0;
             const isActive = activeCategory === cat.value;
             return (
               <button
                 key={cat.value}
+                aria-pressed={isActive}
                 onClick={() => handleCategoryChange(cat.value)}
                 className={`
                   relative flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium
@@ -112,7 +101,7 @@ export default function PhotoGrid({ initialPhotos }: { initialPhotos?: PhotoType
       ) : (
         <>
           {/* Photo Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+          <div className="print-grid">
             {visible.map((photo, index) => (
               <PhotoCard 
                 key={photo.id} 

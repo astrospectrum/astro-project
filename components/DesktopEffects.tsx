@@ -26,7 +26,7 @@ export function PageStage({ children }: { children: React.ReactNode }) {
   return (
     <ViewTransition key={viewer ? "viewer" : pathname} default="none"
       enter="page-in" exit="page-out">
-      <main className="page-stage min-h-screen" data-viewer={viewer || undefined}>
+      <main className="page-stage" data-viewer={viewer || undefined}>
         {children}
       </main>
     </ViewTransition>

@@ -54,7 +54,7 @@ export default function ProfileClientView({
     <div>
       <ScrollRail />
       <div className="py-12 reveal">
-        <div className="max-w-6xl w-full mx-auto px-6 flex flex-col items-center gap-12">
+        <div className="profile-sheet w-full mx-auto flex flex-col items-center gap-12">
 
           {/* Profile Card Header */}
           <ProfileHeaderCard
@@ -78,7 +78,7 @@ export default function ProfileClientView({
           <div className="w-full flex flex-col items-center gap-6">
             <div className="flex items-center justify-between w-full border-b border-[var(--border)] pb-4 px-2">
               <h2 className="eyebrow">
-                Images
+                Photographs
               </h2>
               <span className="font-mono text-[10px] uppercase tracking-widest bg-[var(--surface)] border border-[var(--border)] px-3.5 py-1 rounded-full text-[var(--text-dim)] shadow-sm">
                 {photos.length} {photos.length === 1 ? "image posted" : "images"}

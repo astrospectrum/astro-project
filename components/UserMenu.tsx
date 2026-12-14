@@ -63,7 +63,7 @@ export default function UserMenu({ user }: UserMenuProps) {
           {!isEditing ? (
             <div className="flex flex-col gap-1.5">
               <div className="px-3 py-2 border-b border-(--border) mb-1">
-                <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-(--text-muted)">Signed in as</p>
+                <p className="text-sm text-(--text-muted)">Signed in as</p>
                 <p className="text-xs font-bold text-(--text) truncate">{user.name || "User"}</p>
               </div>
 
@@ -73,7 +73,7 @@ export default function UserMenu({ user }: UserMenuProps) {
                   setIsOpen(false);
                 }} 
                 style={{ borderRadius: "var(--radius-sm)" }}
-                className="text-xs font-mono uppercase tracking-[0.15em] w-full text-left px-3 py-2.5 text-(--text-dim) hover:bg-(--surface-2) hover:text-(--text) transition-all flex items-center gap-2.5 cursor-pointer"
+                className="text-sm font-medium w-full text-left px-3 py-2.5 text-(--text-dim) hover:bg-(--surface-2) hover:text-(--text) transition-all flex items-center gap-2.5 cursor-pointer"
               >
                 <UserCircle className="w-3.5 h-3.5 text-(--accent)" />
                 My Profile
@@ -82,7 +82,7 @@ export default function UserMenu({ user }: UserMenuProps) {
               <button 
                 onClick={() => setIsEditing(true)} 
                 style={{ borderRadius: "var(--radius-sm)" }}
-                className="text-xs font-mono uppercase tracking-[0.15em] w-full text-left px-3 py-2.5 text-(--text-dim) hover:bg-(--surface-2) hover:text-(--text) transition-all flex items-center gap-2.5 cursor-pointer"
+                className="text-sm font-medium w-full text-left px-3 py-2.5 text-(--text-dim) hover:bg-(--surface-2) hover:text-(--text) transition-all flex items-center gap-2.5 cursor-pointer"
               >
                 <Edit3 className="w-3.5 h-3.5 text-(--accent)" />
                 Edit Profile
@@ -91,7 +91,7 @@ export default function UserMenu({ user }: UserMenuProps) {
               <button 
                 onClick={() => signOut({ callbackUrl: '/' })} 
                 style={{ borderRadius: "var(--radius-sm)" }}
-                className="text-xs font-mono uppercase tracking-[0.15em] w-full text-left px-3 py-2.5 text-red-400 hover:bg-(--surface-2) transition-all flex items-center gap-2.5 cursor-pointer"
+                className="text-sm font-medium w-full text-left px-3 py-2.5 text-red-400 hover:bg-(--surface-2) transition-all flex items-center gap-2.5 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Logout
@@ -100,7 +100,7 @@ export default function UserMenu({ user }: UserMenuProps) {
           ) : (
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between border-b border-(--border) pb-2">
-                <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-(--text) font-bold">Edit Profile</span>
+                <span className="text-sm text-(--text) font-bold">Edit Profile</span>
                 <button 
                   onClick={() => setIsEditing(false)} 
                   className="text-(--text-muted) hover:text-(--text) cursor-pointer"
@@ -110,7 +110,7 @@ export default function UserMenu({ user }: UserMenuProps) {
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[9px] font-mono uppercase tracking-[0.15em] text-(--text-muted)">Display Name</label>
+                <label className="text-sm text-(--text-muted)">Display Name</label>
                 <input 
                   value={name} 
                   onChange={(e) => setName(e.target.value)} 
@@ -120,7 +120,7 @@ export default function UserMenu({ user }: UserMenuProps) {
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[9px] font-mono uppercase tracking-[0.15em] text-(--text-muted)">Avatar Image</label>
+                <label className="text-sm text-(--text-muted)">Avatar Image</label>
                 <div className="py-1">
                   <UploadButton
                     endpoint="profileUploader"

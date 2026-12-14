@@ -1,3 +1,4 @@
+import { galleryOrigin, publicGalleryRequest } from "@/server/public-gallery";
 import PhotoViewer from "@/components/PhotoViewer";
 import {
   getApprovedPhotos,
@@ -25,7 +26,7 @@ export default async function PhotoPage({
   const userId = session?.user?.id;
   const anonymousToken = cookieStore.get("astro_guest")?.value;
 
-  const [currentPhoto, recentPhotosRes] = await Promise.all([
+  const [currentPhoto, recentPhotosRes] = galleryOrigin ? await loadPublicViewer(photoId) : await Promise.all([
     getPhotoById(photoId, userId, anonymousToken, { approvedOnly: true }).catch(() => null),
     getApprovedPhotos(1, 20).catch(() => ({ photos: [] })),
   ]);
@@ -64,4 +65,21 @@ export default async function PhotoPage({
       />
     </div>
   );
+}
+
+// The public detail API also serves individual records. Only open a photo
+// after confirming it is in the published feed.
+async function loadPublicViewer(photoId: number) {
+  const photos = [];
+  for (let page = 1; ; page++) {
+    const batch = await getApprovedPhotos(page, 50);
+    if (!Array.isArray(batch) || !batch.length) break;
+    photos.push(...batch);
+    if (batch.some(photo => photo.id === photoId)) {
+      const details = await publicGalleryRequest(`/${photoId}`);
+      return [details, photos] as const;
+    }
+    if (batch.length < 50) break;
+  }
+  return [null, photos] as const;
 }

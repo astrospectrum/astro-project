@@ -2,6 +2,8 @@
 import { db } from "@/lib/db";
 import LeaderboardClientView from "@/components/LeaderboardClientView";
 
+export const revalidate = 60;
+
 interface LeaderboardUser {
   id: string;
   name: string | null;
@@ -38,7 +40,7 @@ export default async function LeaderboardPage() {
       },
     }));
   } catch (error) {
-    console.error("Leaderboard fetch error:", error);
+    console.warn("Creator rankings unavailable.", error);
     topUsers = [];
   }
 

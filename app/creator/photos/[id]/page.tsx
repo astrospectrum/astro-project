@@ -89,7 +89,7 @@ export default function PhotoDetailPage({ params }: PageProps) {
   };
 
   return (
-    <div className="main-wrapper py-6 sm:py-12 px-4 sm:px-6 max-w-7xl mx-auto">
+    <div className="archive print-detail">
       {/* Top Header Navigation */}
       <div className="flex items-center justify-between mb-6 sm:mb-8 gap-4">
         <Link
@@ -125,7 +125,7 @@ export default function PhotoDetailPage({ params }: PageProps) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Main Immersive Image Container with Fixed Height Stage */}
-        <div className="lg:col-span-8 rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--surface)] shadow-sm flex items-center justify-center relative group">
+        <div className="print-stage lg:col-span-8 rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--surface)] shadow-sm flex items-center justify-center relative group">
           
           {/* Desktop Hover Arrows */}
           <div className="absolute left-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity hidden md:block">
@@ -160,7 +160,7 @@ export default function PhotoDetailPage({ params }: PageProps) {
         </div>
 
         {/* Sidebar Metadata & EXIF Specs */}
-        <div className="lg:col-span-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-8 shadow-sm flex flex-col gap-5 sm:gap-6">
+        <div className="print-data lg:col-span-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-8 shadow-sm flex flex-col gap-5 sm:gap-6">
           <div>
             <div className="flex items-center gap-2 mb-3 flex-wrap">
               {categoryObj && (

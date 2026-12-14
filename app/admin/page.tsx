@@ -53,16 +53,16 @@ export default async function AdminPage() {
   }));
 
   return (
-    <main className="min-h-screen bg-(--bg) text-(--text) selection:bg-(--accent)/30 pt-14 pb-32 relative overflow-hidden flex flex-col items-center">
+    <div className="admin-desk min-h-screen bg-(--bg) text-(--text) selection:bg-(--accent)/30 pt-14 pb-32 relative overflow-hidden flex flex-col items-center">
       
       {/* Center Container Wrapper */}
       <div className="w-full max-w-6xl mx-auto px-6 relative z-10 flex flex-col items-center">
         
         {/* Editorial Header Section */}
-        <header className="w-full mb-16 flex flex-col items-center text-center">
+        <header className="w-full mb-12 flex flex-col items-start">
           
           <p className="eyebrow">Admin · {dbUser.name || "Astrospectrum"}</p>
-          <h1 className="display-title">Control <em>center</em></h1>
+          <h1 className="display-title">Site management</h1>
           <p className="text-(--text-dim)">Review photos, manage comments and oversee accounts.</p>
 
           {/* Metric Ticker Bar */}
@@ -95,7 +95,7 @@ export default async function AdminPage() {
                 <ImageIcon size={16} />
               </div>
               <div>
-                <h2 className="text-sm font-bold uppercase tracking-widest text-(--text)">Visual Archives</h2>
+                <h2 className="text-sm font-bold uppercase tracking-widest text-(--text)">Photo review</h2>
                 <p className="text-[11px] text-(--text-dim)">Upload, sequence, and moderate active gallery exhibits</p>
               </div>
             </div>
@@ -117,6 +117,6 @@ export default async function AdminPage() {
         />
 
       </div>
-    </main>
+    </div>
   );
 }

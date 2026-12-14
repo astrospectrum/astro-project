@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import ScrollRail from "@/components/ScrollRail";
+
 import React, { startTransition, ViewTransition, useState, useMemo, useEffect, useRef, memo, useCallback, useDeferredValue } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -12,9 +12,7 @@ import {
   Plus, 
   ChevronLeft, 
   ChevronRight, 
-  Camera, 
-  Aperture, 
-  Clock, 
+  ArrowUpRight,
   Maximize2,
   Search,
   X,
@@ -32,6 +30,8 @@ import SubmitPhotoModal from "@/components/SubmitPhotoModal";
 import { getApprovedPhotos } from "@/lib/api/photos";
 
 interface PhotosClientViewProps {
+  galleryOrigin: string | null;
+  initialError: boolean;
   initialPhotos: any[];
   initialCursor?: string | null;
   initialSeed?: number;
@@ -42,11 +42,10 @@ interface PhotoCardProps {
   photo: any;
   index: number;
   isFavorited: boolean;
-  onToggleFavorite: (photoId: string, e?: React.MouseEvent) => void;
-  onOpenLightbox: (photoId: string) => void;
+  onToggleFavorite: (photoId: number, e?: React.MouseEvent) => void;
+  onOpenLightbox: (photoId: number) => void;
   ageVerified: boolean;
   onRequireAgeVerification: () => void;
-  layoutMode: "large" | "compact";
 }
 
 const PhotoCard = memo(function PhotoCard({
@@ -57,16 +56,9 @@ const PhotoCard = memo(function PhotoCard({
   onOpenLightbox,
   ageVerified,
   onRequireAgeVerification,
-  layoutMode,
 }: PhotoCardProps) {
   const [nsfwRevealed, setNsfwRevealed] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
-  const cam = photo.camera?.trim();
-  const foc = photo.focalLength?.trim();
-  const apt = photo.aperture?.trim();
-  const sht = photo.shutter?.trim();
-  const isoVal = photo.iso;
-
   const isNsfw = photo.isNsfw;
   const showBlur = isNsfw && (!ageVerified || !nsfwRevealed);
 
@@ -80,10 +72,8 @@ const PhotoCard = memo(function PhotoCard({
       photo.url.includes("placehold.co"));
 
   return (
-    <article 
-      className={`photo-card-optimized break-inside-avoid ${layoutMode === "compact" ? "mb-3" : "mb-5"} relative group rounded-md overflow-hidden bg-(--surface) text-left cursor-pointer`}
-    >
-      <div className="relative w-full aspect-[4/5] overflow-hidden bg-(--surface-2)">
+    <article className="photo-card-optimized group">
+      <div className="gallery-frame">
         {isOptimizable && !imageFailed ? (
           <Image
             src={photo.url}
@@ -93,7 +83,7 @@ const PhotoCard = memo(function PhotoCard({
             loading={index < 4 ? "eager" : "lazy"}
             fetchPriority={index < 2 ? "high" : "auto"}
             onError={() => setImageFailed(true)}
-            className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
+            className={`object-cover transition-transform duration-500 group-hover:scale-[1.025] ${
               showBlur ? "blur-2xl scale-110 select-none" : ""
             }`}
           />
@@ -103,7 +93,7 @@ const PhotoCard = memo(function PhotoCard({
             alt={photo.title || "Gallery Item"}
             loading={index < 4 ? "eager" : "lazy"}
             decoding="async"
-            className={`w-full h-full object-cover block transition-transform duration-500 group-hover:scale-105 ${
+            className={`w-full h-full object-cover block transition-transform duration-500 group-hover:scale-[1.025] ${
               showBlur ? "blur-2xl scale-110 select-none" : ""
             }`}
           />
@@ -142,92 +132,23 @@ const PhotoCard = memo(function PhotoCard({
           </div>
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/25 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4 sm:p-6 text-white pointer-events-none sm:group-focus-within:opacity-100">
-          
-          <div className="flex items-center justify-between gap-2" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center font-mono text-[10px] sm:text-[11px] text-white font-bold">
-                {(photo.authorName || "A").charAt(0).toUpperCase()}
-              </div>
-              <div className="flex flex-col">
-                <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-white font-bold truncate max-w-[120px]">
-                  {photo.authorName || "Artist"}
-                </span>
-                <span className="font-mono text-[7px] sm:text-[8px] text-white/70 uppercase tracking-[0.15em] truncate max-w-[120px]">
-                  {photo.location || "Archive"}
-                </span>
-              </div>
-            </div>
-
-            <div className="pointer-events-auto relative z-10 flex items-center gap-1.5 sm:gap-2">
-              <button
-                onClick={(e) => onToggleFavorite(photo.id, e)}
-                title={isFavorited ? "Remove from saved" : "Save to favorites"}
-                aria-label="Save to favorites"
-                className={`p-2 sm:p-2.5 rounded-2xl backdrop-blur-md border transition-all cursor-pointer ${
-                  isFavorited
-                    ? "bg-rose-500 border-rose-500 text-white shadow-[0_0_15px_rgba(244,63,94,0.5)]"
-                    : "bg-black/40 border-white/20 text-white hover:border-rose-500"
-                }`}
-              >
-                <Heart className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${isFavorited ? "fill-white" : ""}`} />
+        {!showBlur && (
+          <div className="photo-overlay">
+            <div className="photo-actions">
+              <button aria-label="Save to favorites" aria-pressed={isFavorited}
+                onClick={(e) => onToggleFavorite(photo.id, e)}>
+                <Heart size={17} fill={isFavorited ? "currentColor" : "none"} />
               </button>
-
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenLightbox(photo.id);
-                }}
-                title="Quick Preview"
-                aria-label="Quick Preview"
-                className="p-2 sm:p-2.5 rounded-2xl bg-black/40 backdrop-blur-md border border-white/20 text-white hover:border-(--accent) transition-all cursor-pointer"
-              >
-                <Maximize2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <button aria-label="Quick Preview" onClick={() => onOpenLightbox(photo.id)}>
+                <Maximize2 size={16} />
               </button>
             </div>
+            <div className="photo-credit">
+              <h3>{photo.title || "Untitled"}</h3>
+              <p>{photo.authorName || "Anonymous"}{photo.location && ` · ${photo.location}`}</p>
+            </div>
           </div>
-
-          <div className="flex flex-col gap-2" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-xl sm:text-2xl text-white line-clamp-1 drop-shadow-md">
-              {photo.title || "Untitled Capture"}
-            </h3>
-
-            {layoutMode === "large" && (cam || foc || apt || sht || isoVal) && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                {cam && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/50 backdrop-blur-md border border-white/15 font-mono text-[9px] text-white/80">
-                    <Camera className="w-3 h-3 text-(--accent)" />
-                    <span className="truncate max-w-[110px]">{cam}</span>
-                  </span>
-                )}
-                {foc && (
-                  <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg glass-pill font-mono text-[9px] text-white/90">
-                    <span>{foc}</span>
-                  </span>
-                )}
-                {apt && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass-pill font-mono text-[9px] text-white/90">
-                    <Aperture className="w-3 h-3 text-(--accent)" />
-                    <span>{apt}</span>
-                  </span>
-                )}
-                {sht && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass-pill font-mono text-[9px] text-white/90">
-                    <Clock className="w-3 h-3 text-(--accent)" />
-                    <span>{sht}</span>
-                  </span>
-                )}
-                {isoVal && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass-pill font-mono text-[9px] text-white/90">
-                    <span className="text-(--accent) font-bold">ISO</span>
-                    <span>{isoVal}</span>
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-
-        </div>
+        )}
       </div>
     </article>
   );
@@ -259,9 +180,9 @@ const ScrollToTopButton = memo(function ScrollToTopButton() {
           initial={{ opacity: 0, scale: 0.8, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.8, y: 15 }}
-          onClick={() => window.scrollTo({ top: 0, behavior: "auto" })}
+          onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
           aria-label="Scroll to top"
-          className="fixed bottom-6 right-6 z-40 p-3.5 rounded-2xl glass-panel text-(--text) hover:bg-(--accent) hover:text-(--bg) hover:border-(--accent) transition-all cursor-pointer"
+          className="back-to-top"
         >
           <ArrowUp className="h-4 w-4" />
         </motion.button>
@@ -270,12 +191,9 @@ const ScrollToTopButton = memo(function ScrollToTopButton() {
   );
 });
 
-const normalizePhotoUrl = (p: any) => ({
-  ...p,
-  url: p?.url ? p.url.replace(/([a-z0-9]+)\.ufs\.sh/g, "utfs.io") : p?.url,
-});
-
 export default function PhotosClientView({
+  galleryOrigin,
+  initialError,
   initialPhotos = [],
   initialCursor = null,
   initialSeed,
@@ -285,9 +203,9 @@ export default function PhotosClientView({
   const categoryDropdownRef = useRef<HTMLDivElement>(null);
   const [isSubmitOpen, setIsSubmitOpen] = useState(false);
 
-  const [photos, setPhotos] = useState<any[]>(() =>
-    Array.isArray(initialPhotos) ? initialPhotos.map(normalizePhotoUrl) : []
-  );
+  const [photos, setPhotos] = useState(initialPhotos);
+  const [loadFailed, setLoadFailed] = useState(initialError);
+  const requestId = useRef(0);
   const [nextCursor, setNextCursor] = useState<string | null>(initialCursor ?? null);
   const [seed] = useState<number>(() =>
     typeof initialSeed === "number" && !Number.isNaN(initialSeed)
@@ -303,18 +221,21 @@ export default function PhotosClientView({
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [layoutMode, setLayoutMode] = useState<"large" | "compact">("large");
   
-  const [favorites, setFavorites] = useState<string[]>([]);
+  const [favorites, setFavorites] = useState<number[]>([]);
   const favoriteSet = useMemo(() => new Set(favorites), [favorites]);
   const [ageVerified, setAgeVerified] = useState(false);
   const [showAgeModal, setShowAgeModal] = useState(false);
   
-  const [lightboxPhotoId, setLightboxPhotoId] = useState<string | null>(null);
+  const [lightboxPhotoId, setLightboxPhotoId] = useState<number | null>(null);
   const [isSlideshowPlaying, setIsSlideshowPlaying] = useState(false);
 
   useEffect(() => {
     try {
       const storedFavs = localStorage.getItem("astrospectrum_favorites");
-      if (storedFavs) setFavorites(JSON.parse(storedFavs));
+      if (storedFavs) {
+        const ids = JSON.parse(storedFavs);
+        if (Array.isArray(ids)) setFavorites(ids.map(Number).filter(Number.isInteger));
+      }
       
       const isVerified = localStorage.getItem("astrospectrum_age_verified");
       if (isVerified === "true") setAgeVerified(true);
@@ -357,7 +278,7 @@ export default function PhotosClientView({
     } catch (e) {}
   }, []);
 
-  const handleOpenLightbox = useCallback((id: string) => {
+  const handleOpenLightbox = useCallback((id: number) => {
     setLightboxPhotoId(id);
   }, []);
 
@@ -365,7 +286,7 @@ export default function PhotosClientView({
     setShowAgeModal(true);
   }, []);
 
-  const toggleFavorite = useCallback((photoId: string, e?: React.MouseEvent) => {
+  const toggleFavorite = useCallback((photoId: number, e?: React.MouseEvent) => {
     e?.preventDefault();
     e?.stopPropagation();
     
@@ -383,101 +304,44 @@ export default function PhotosClientView({
     });
   }, []);
 
-  useEffect(() => {
-    if (photos.length === 0 && !isLoadingMore) {
-      setIsLoadingMore(true);
-      getApprovedPhotos({
-        seed,
-        limit: 16,
-      })
-        .then((res) => {
-          if (res && Array.isArray(res.photos) && res.photos.length > 0) {
-            setPhotos(res.photos.map(normalizePhotoUrl));
-            setNextCursor(res.nextCursor ?? null);
-          }
-        })
-        .catch(console.error)
-        .finally(() => setIsLoadingMore(false));
-    }
-  }, []);
-
-  const handleLoadMore = useCallback(async () => {
-    if (!nextCursor || isLoadingMore) return;
+  const fetchPage = useCallback(async (category: string, cursor: string | null = null) => {
+    const id = ++requestId.current;
     setIsLoadingMore(true);
-
-    try {
-      const res = await getApprovedPhotos({
-        cursor: nextCursor,
-        seed,
-        limit: 16,
-        category: selectedCategory || undefined,
-      });
-
-      if (res && Array.isArray(res.photos) && res.photos.length > 0) {
-        const normalized = res.photos.map(normalizePhotoUrl);
-        setPhotos((prev) => {
-          const existingIds = new Set(prev.map((p) => p.id));
-          const newItems = normalized.filter((p) => !existingIds.has(p.id));
-          return [...prev, ...newItems];
-        });
-        setNextCursor(res.nextCursor ?? null);
-      } else {
-        setNextCursor(null);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsLoadingMore(false);
+    setLoadFailed(false);
+    if (!cursor) {
+      setPhotos([]);
+      setNextCursor(null);
     }
-  }, [nextCursor, isLoadingMore, seed, selectedCategory]);
+    try {
+      const result = await getApprovedPhotos({ cursor, seed, limit: 16, category: category || undefined });
+      if (id !== requestId.current) return;
+      if (!Array.isArray(result?.photos)) throw new Error("Invalid gallery response");
+      setPhotos(previous => {
+        if (!cursor) return result.photos;
+        const existing = new Set(previous.map(photo => photo.id));
+        return [...previous, ...result.photos.filter(photo => !existing.has(photo.id))];
+      });
+      setNextCursor(result.nextCursor);
+    } catch (error) {
+      if (id !== requestId.current) return;
+      console.warn("Could not load community photos.", error);
+      setLoadFailed(true);
+    } finally {
+      if (id === requestId.current) setIsLoadingMore(false);
+    }
+  }, [seed]);
 
-  const handleSelectCategory = useCallback(async (catValue: string) => {
-    setSelectedCategory(catValue);
+  function handleSelectCategory(category: string) {
+    setSelectedCategory(category);
     setIsCategoryDropdownOpen(false);
-    setIsLoadingMore(true);
+    void fetchPage(category);
+  }
 
-    try {
-      const res = await getApprovedPhotos({
-        cursor: null,
-        seed,
-        limit: 16,
-        category: catValue || undefined,
-      });
-
-      if (res && Array.isArray(res.photos)) {
-        setPhotos(res.photos.map(normalizePhotoUrl));
-        setNextCursor(res.nextCursor);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsLoadingMore(false);
-    }
-  }, [seed]);
-
-  const handleResetFilters = useCallback(async () => {
+  function handleResetFilters() {
     setSearchQuery("");
-    setSelectedCategory("");
     setShowFavoritesOnly(false);
-    setIsLoadingMore(true);
-
-    try {
-      const res = await getApprovedPhotos({
-        cursor: null,
-        seed,
-        limit: 16,
-      });
-
-      if (res && Array.isArray(res.photos)) {
-        setPhotos(res.photos.map(normalizePhotoUrl));
-        setNextCursor(res.nextCursor);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsLoadingMore(false);
-    }
-  }, [seed]);
+    handleSelectCategory("");
+  }
 
   const filteredPhotos = useMemo(() => {
     if (!Array.isArray(photos)) return [];
@@ -516,13 +380,12 @@ export default function PhotosClientView({
         return;
       }
 
-      if (e.key === "/") {
+      if (e.key === "/" && !lightboxPhotoId) {
         e.preventDefault();
         searchInputRef.current?.focus();
       }
       if (e.key === "Escape") {
         setLightboxPhotoId(null);
-        setShowFavoritesOnly(false);
         setIsSlideshowPlaying(false);
         setShowAgeModal(false);
         setIsCategoryDropdownOpen(false);
@@ -540,7 +403,7 @@ export default function PhotosClientView({
             setLightboxPhotoId(filteredPhotos[idx - 1].id);
           }
         }
-        if (e.key === " ") {
+        if (e.key === " " && !(e.target as HTMLElement).closest("button, a")) {
           e.preventDefault();
           setIsSlideshowPlaying((prev) => !prev);
         }
@@ -578,24 +441,28 @@ export default function PhotosClientView({
     return found ? found.label : "Category";
   }, [selectedCategory, categories]);
 
+  const hasFilters = Boolean(searchQuery.trim() || selectedCategory || showFavoritesOnly);
+
   return (
     <div className="min-h-screen bg-(--bg) text-(--text) flex flex-col items-center selection:bg-(--accent) selection:text-(--bg)">
       
-      <ScrollRail />
-      <div className="archive">
+      <div className="archive community-gallery">
         <header className="page-heading reveal">
           <div>
-            <p className="eyebrow">Community archive</p>
-            <h1 className="display-title">Photo <em>gallery</em></h1>
+            <h1 className="display-title">Gallery</h1>
           </div>
-          <button className="pill" onClick={() => setIsSubmitOpen(true)}>
-            Submit photo <Plus size={18} />
-          </button>
+          {galleryOrigin ? (
+            <a className="pill" href={`${galleryOrigin}/photos`}>Submit photo <ArrowUpRight size={18} /></a>
+          ) : (
+            <button className="pill" onClick={() => setIsSubmitOpen(true)}>
+              Submit photo <Plus size={18} />
+            </button>
+          )}
         </header>
 
-        <div className="archive-tools relative z-30">
-          <div className="relative w-full flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-(--text-dim)" />
+        <div className="archive-tools">
+          <div className="gallery-search">
+            <Search size={18} />
             <input
               ref={searchInputRef}
               type="text"
@@ -603,107 +470,48 @@ export default function PhotosClientView({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search photos, places or cameras"
               aria-label="Search gallery"
-              className="w-full bg-(--surface-2) border border-white/10 rounded-2xl pl-11 pr-11 py-3.5 font-mono text-[11px] text-(--text) placeholder:text-(--text-muted) focus:outline-none focus:border-(--accent) transition-all shadow-inner"
             />
             {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                aria-label="Clear search"
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-(--text-dim) hover:text-(--text) transition-colors cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <button onClick={() => setSearchQuery("")} aria-label="Clear search"><X size={16} /></button>
             )}
           </div>
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto flex-wrap sm:flex-nowrap">
-            <button
-              onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
-              className={`px-4.5 py-3.5 rounded-2xl font-mono text-[10px] uppercase tracking-[0.15em] transition-all whitespace-nowrap border cursor-pointer inline-flex items-center justify-center gap-2 flex-1 sm:flex-initial ${
-                showFavoritesOnly
-                  ? "bg-rose-500 text-white border-rose-500 font-bold shadow-[0_0_20px_rgba(244,63,94,0.4)]"
-                  : "bg-(--surface-2) text-(--text-dim) border-white/10 hover:bg-(--surface-3) hover:text-(--text)"
-              }`}
-            >
-              <Heart className={`h-3.5 w-3.5 ${showFavoritesOnly ? "fill-white text-white" : ""}`} />
-              <span>Saved ({favorites.length})</span>
+          <div className="gallery-filters">
+            <button aria-pressed={showFavoritesOnly} onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}>
+              <Heart size={16} fill={showFavoritesOnly ? "currentColor" : "none"} />
+              Saved{favorites.length > 0 ? ` (${favorites.length})` : ""}
             </button>
-
-            <button
-              onClick={handleToggleLayout}
-              title={layoutMode === "large" ? "Switch to compact layout (Smaller grid)" : "Switch to large layout (Bigger grid)"}
-              aria-label="Toggle grid layout view"
-              className="px-4.5 py-3.5 rounded-2xl bg-(--surface-2) border border-white/10 text-(--text-dim) hover:text-(--text) hover:bg-(--surface-3) transition-all cursor-pointer inline-flex items-center justify-center gap-2 font-mono text-[10px] uppercase tracking-[0.15em]"
-            >
-              {layoutMode === "large" ? (
-                <>
-                  <Grid3X3 className="h-4 w-4 text-(--accent)" />
-                  <span className="hidden sm:inline">Compact</span>
-                </>
-              ) : (
-                <>
-                  <LayoutGrid className="h-4 w-4 text-(--accent)" />
-                  <span className="hidden sm:inline">Large</span>
-                </>
-              )}
+            <button onClick={handleToggleLayout} aria-label="Toggle grid layout view"
+              title={layoutMode === "large" ? "Switch to compact grid" : "Switch to large grid"}>
+              {layoutMode === "large" ? <Grid3X3 size={17} /> : <LayoutGrid size={17} />}
+              <span>{layoutMode === "large" ? "Compact" : "Large"}</span>
             </button>
-
-            <div className="relative" ref={categoryDropdownRef}>
-              <button
-                onClick={() => setIsCategoryDropdownOpen(!isCategoryDropdownOpen)}
-                aria-label="Select category"
-                className={`px-5 py-3.5 rounded-2xl font-mono text-[10px] uppercase tracking-[0.15em] transition-all whitespace-nowrap border cursor-pointer inline-flex items-center gap-2.5 ${
-                  selectedCategory
-                    ? "bg-(--text) text-(--bg) border-(--text) font-bold shadow-lg"
-                    : "bg-(--surface-2) text-(--text-dim) border-white/10 hover:bg-(--surface-3) hover:text-(--text)"
-                }`}
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                <span className="max-w-[130px] truncate">{selectedCategoryLabel}</span>
+            <div className="relative" ref={categoryDropdownRef}
+              onKeyDown={event => {
+                if (event.key === "Escape") {
+                  setIsCategoryDropdownOpen(false);
+                  event.currentTarget.querySelector("button")?.focus();
+                }
+              }}>
+              <button onClick={() => setIsCategoryDropdownOpen(!isCategoryDropdownOpen)}
+                aria-label="Select category" aria-expanded={isCategoryDropdownOpen}>
+                <SlidersHorizontal size={16} />
+                <span className="truncate">{selectedCategoryLabel}</span>
               </button>
-
               <AnimatePresence>
                 {isCategoryDropdownOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    transition={{ duration: 0.15 }}
-                    className="absolute right-0 mt-2.5 w-64 max-h-[50svh] glass-dropdown rounded-xl overflow-hidden z-50 p-2 flex flex-col text-left"
-                  >
-                    <button
-                      onClick={() => handleSelectCategory("")}
-                      className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl font-mono text-[10px] uppercase tracking-wider transition-all cursor-pointer ${
-                        !selectedCategory
-                          ? "bg-white text-black font-bold shadow-md"
-                          : "text-(--text-dim) hover:bg-(--surface-3) hover:text-(--text)"
-                      }`}
-                    >
-                      <span>All Categories</span>
-                      {!selectedCategory && <Check className="w-3.5 h-3.5" />}
-                    </button>
-
-                    <div className="h-[1px] bg-zinc-800 my-1.5 mx-2" />
-
-                    <div data-lenis-prevent className="overflow-y-auto space-y-1 pr-1">
-                      {categories.map((cat) => {
-                        const isSelected = selectedCategory === cat.value;
-                        return (
-                          <button
-                            key={cat.value}
-                            onClick={() => handleSelectCategory(cat.value)}
-                            className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl font-mono text-[10px] uppercase tracking-wider transition-all cursor-pointer ${
-                              isSelected
-                                ? "bg-white text-black font-bold shadow-md"
-                                : "text-(--text-dim) hover:bg-(--surface-3) hover:text-(--text)"
-                            }`}
-                          >
-                            <span className="truncate">{cat.label}</span>
-                            {isSelected && <Check className="w-3.5 h-3.5" />}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    data-lenis-prevent
+                    initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.16 }}
+                    className="category-list">
+                    {[{ value: "", label: "All categories" }, ...categories].map(cat => (
+                      <button key={cat.value} onClick={() => handleSelectCategory(cat.value)}
+                        aria-pressed={selectedCategory === cat.value}>
+                        {cat.label}
+                        {selectedCategory === cat.value && <Check size={16} />}
+                      </button>
+                    ))}
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -711,30 +519,28 @@ export default function PhotosClientView({
           </div>
         </div>
 
-        {!initialPhotos.length && !filteredPhotos.length && !searchQuery && !selectedCategory && !showFavoritesOnly ? (
-          <Link href="/creator/photos" className="collection-link">
-            <Image src="/photos/p12.jpg" alt="" fill sizes="90vw" />
-            <span>Explore selected <em>works</em> ↗</span>
-          </Link>
-        ) : filteredPhotos.length === 0 ? (
-          <div className="w-full max-w-4xl border border-dashed border-white/20 rounded-3xl py-24 px-6 text-center flex flex-col items-center justify-center gap-5 bg-(--surface)/80 backdrop-blur-xl mt-6">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-(--text-muted)">
-              No photos match your filter criteria.
-            </p>
-            <button
-              onClick={handleResetFilters}
-              className="px-6.5 py-3 rounded-2xl bg-(--surface-2) hover:bg-(--surface-3) text-(--text) font-mono text-[10px] uppercase tracking-[0.2em] transition-all cursor-pointer border border-white/10 shadow-md"
-            >
-              Reset Filters
-            </button>
+        {filteredPhotos.length === 0 ? (
+          <div className="gallery-status" role="status">
+            {isLoadingMore ? <p>Loading photographs…</p> : loadFailed ? (
+              <>
+                <h2>We couldn’t load the gallery.</h2>
+                <button className="pill" onClick={() => fetchPage(selectedCategory)}>Try again</button>
+              </>
+            ) : hasFilters ? (
+              <>
+                <h2>{nextCursor ? "No matches in the photos loaded so far." : "No matching photographs."}</h2>
+                {nextCursor && (
+                  <button className="pill" onClick={() => fetchPage(selectedCategory, nextCursor)}>Load more photos</button>
+                )}
+                <button className="pill" onClick={handleResetFilters}>Clear filters</button>
+              </>
+            ) : (
+              <h2>No photographs have been published yet.</h2>
+            )}
           </div>
         ) : (
-          <div className="w-full mt-8">
-            <div className={`columns-1 ${
-              layoutMode === "compact"
-                ? "sm:columns-3 lg:columns-4 xl:columns-6 gap-3"
-                : "sm:columns-2 lg:columns-3 xl:columns-4 gap-5"
-            }`}>
+          <div className="gallery-results">
+            <div className="photo-matrix" data-layout={layoutMode}>
               {filteredPhotos.map((photo, index) => (
                 <ViewTransition key={photo.id} default="none" update="reframe">
                   <PhotoCard
@@ -745,39 +551,17 @@ export default function PhotosClientView({
                     onOpenLightbox={handleOpenLightbox}
                     ageVerified={ageVerified}
                     onRequireAgeVerification={handleRequireAgeVerification}
-                    layoutMode={layoutMode}
                   />
                 </ViewTransition>
               ))}
             </div>
 
-            <div className="w-full py-16 sm:py-24 flex flex-col items-center justify-center gap-4">
-              {nextCursor ? (
-                <button
-                  type="button"
-                  onClick={handleLoadMore}
-                  disabled={isLoadingMore}
-                  className="group relative inline-flex items-center justify-center gap-3.5 px-8 sm:px-10 py-4 rounded-2xl bg-(--surface) border border-white/15 text-(--text) font-mono text-[11px] sm:text-xs uppercase tracking-[0.25em] font-semibold hover:border-(--accent) hover:bg-(--surface-2) hover:shadow-[0_0_35px_rgba(232,66,26,0.3)] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-xl active:scale-[0.98]"
-                >
-                  {isLoadingMore ? (
-                    <>
-                      <span className="w-4 h-4 border-2 border-white/20 border-t-(--accent) rounded-full animate-spin" />
-                      <span>Loading...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="w-2 h-2 rounded-full bg-(--accent) group-hover:scale-125 transition-transform shadow-[0_0_8px_var(--accent)]" />
-                      <span>Load More Captures</span>
-                    </>
-                  )}
-                </button>
-              ) : filteredPhotos.length > 0 ? (
-                <div className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-(--surface-2)/70 border border-white/10 font-mono text-[10px] uppercase tracking-[0.25em] text-(--text-dim)">
-                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-600" />
-                  <span>End of Gallery Archive</span>
-                </div>
-              ) : null}
-            </div>
+            {nextCursor && (
+              <button type="button" className="load-photos"
+                onClick={() => fetchPage(selectedCategory, nextCursor)} disabled={isLoadingMore}>
+                {isLoadingMore ? "Loading…" : loadFailed ? "Try loading more photos again" : "Load more photos"}
+              </button>
+            )}
           </div>
         )}
 
@@ -839,17 +623,19 @@ export default function PhotosClientView({
             exit={{ opacity: 0 }}
             role="dialog"
             aria-modal="true"
-            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-3xl flex items-center justify-center p-4 sm:p-8"
+            aria-label="Photograph preview"
+            data-lenis-prevent
+            className="gallery-preview fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-2 sm:p-8"
             onClick={() => {
               setLightboxPhotoId(null);
               setIsSlideshowPlaying(false);
             }}
           >
             <div
-              className="relative max-w-6xl w-full max-h-[92vh] flex flex-col items-center bg-(--surface) border border-white/15 rounded-3xl overflow-hidden shadow-[0_25px_80px_rgba(0,0,0,0.8)]"
+              className="relative max-w-6xl w-full max-h-[92vh] flex flex-col items-center bg-(--surface) border border-white/15 overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="w-full flex items-center justify-between px-6 py-4 border-b border-white/10 bg-(--surface-2)">
+              <div className="preview-bar">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-(--accent)">
                     {lightboxIndex + 1} of {filteredPhotos.length}
@@ -883,7 +669,7 @@ export default function PhotosClientView({
                 </div>
               </div>
 
-              <div className="relative w-full h-[70vh] bg-black flex items-center justify-center overflow-hidden">
+              <div className="relative w-full min-h-0 h-[70svh] bg-black flex items-center justify-center overflow-hidden">
                 <img
                   src={activeLightboxPhoto.url}
                   alt={activeLightboxPhoto.title || "Preview"}
@@ -897,7 +683,7 @@ export default function PhotosClientView({
                       setLightboxPhotoId(filteredPhotos[lightboxIndex - 1].id);
                     }}
                     aria-label="Previous photo"
-                    className="absolute left-4 p-3 rounded-2xl bg-black/60 backdrop-blur-xl border border-white/20 text-white hover:bg-(--accent) hover:text-(--bg) transition-all cursor-pointer shadow-2xl"
+                    className="absolute left-2 grid place-items-center bg-black/50 text-white hover:bg-black/80 transition-colors"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
@@ -909,22 +695,17 @@ export default function PhotosClientView({
                       setLightboxPhotoId(filteredPhotos[lightboxIndex + 1].id);
                     }}
                     aria-label="Next photo"
-                    className="absolute right-4 p-3 rounded-2xl bg-black/60 backdrop-blur-xl border border-white/20 text-white hover:bg-(--accent) hover:text-(--bg) transition-all cursor-pointer shadow-2xl"
+                    className="absolute right-2 grid place-items-center bg-black/50 text-white hover:bg-black/80 transition-colors"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
                 )}
               </div>
 
-              <div className="w-full p-6 bg-(--surface) flex items-center justify-between gap-4 border-t border-white/10">
-                <h3 className="text-sm font-bold text-(--text) truncate">
-                  {activeLightboxPhoto.title}
-                </h3>
-                <Link
-                  href={`/photos/${activeLightboxPhoto.id}`}
-                  className="px-5 py-2.5 rounded-xl bg-(--text) text-(--bg) font-mono text-[10px] uppercase tracking-[0.2em] font-bold hover:bg-(--accent) transition-all cursor-pointer whitespace-nowrap"
-                >
-                  View Details
+              <div className="preview-caption">
+                <h3 className="truncate">{activeLightboxPhoto.title}</h3>
+                <Link href={`/photos/${activeLightboxPhoto.id}`}>
+                  View details <ArrowUpRight size={16} />
                 </Link>
               </div>
             </div>
@@ -932,10 +713,12 @@ export default function PhotosClientView({
         )}
       </AnimatePresence>
 
-      <SubmitPhotoModal
-        isOpen={isSubmitOpen}
-        onClose={() => setIsSubmitOpen(false)}
-      />
+      {!galleryOrigin && (
+        <SubmitPhotoModal
+          isOpen={isSubmitOpen}
+          onClose={() => setIsSubmitOpen(false)}
+        />
+      )}
 
     </div>
   );

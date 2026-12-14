@@ -10,8 +10,8 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export default function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setModeState] = useState<"dark" | "light">(() => {
-    if (typeof window === "undefined") return "dark";
-    return (localStorage.getItem("theme") ?? localStorage.getItem("astro-mode")) === "light" ? "light" : "dark";
+    if (typeof window === "undefined") return "light";
+    return (localStorage.getItem("theme") ?? localStorage.getItem("astro-mode")) === "dark" ? "dark" : "light";
   });
 
   useEffect(() => {

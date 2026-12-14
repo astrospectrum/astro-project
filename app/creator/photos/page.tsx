@@ -11,7 +11,7 @@ export default function PhotosPage() {
       <header className="page-heading">
         <div>
           <p className="eyebrow">Sardor Sunatullayev</p>
-          <h1 className="display-title">Selected <em>works</em></h1>
+          <h1 className="display-title">Selected works</h1>
         </div>
       </header>
       <div>

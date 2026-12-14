@@ -1,10 +1,10 @@
+import { galleryOrigin } from "@/server/public-gallery";
+import { connection } from "next/server";
 import {
   getApprovedPhotos,
   type PaginatedPhotosResult,
 } from "@/server/photos.service";
 import PhotosClientView from "@/components/PhotosClientView";
-
-export const revalidate = 60;
 
 export type CategoryOption = {
   label: string;
@@ -23,6 +23,8 @@ const CATEGORIES: CategoryOption[] = [
 ];
 
 export default async function PhotosPage() {
+  await connection();
+  let initialError = false;
   const initialSeed = Math.floor(Math.random() * 1000000);
   let initialData: PaginatedPhotosResult = {
     photos: [],
@@ -33,11 +35,15 @@ export default async function PhotosPage() {
   try {
     initialData = await getApprovedPhotos({ seed: initialSeed, limit: 16 });
   } catch (error) {
-    console.error("Failed to load photos:", error);
+    initialError = true;
+    console.warn("Community gallery unavailable.", error);
   }
 
   return (
     <PhotosClientView
+      key={initialData.seed}
+      galleryOrigin={galleryOrigin}
+      initialError={initialError}
       initialPhotos={initialData.photos}
       initialCursor={initialData.nextCursor}
       initialSeed={initialData.seed}

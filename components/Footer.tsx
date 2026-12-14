@@ -31,8 +31,8 @@ export default function Footer() {
       </div>
       <div className="fine-print">
         <span>© {new Date().getFullYear()} Astrospectrum</span>
-        <Link href="/privacy">Privacy policy (draft)</Link>
-        <Link href="/terms">Terms of use (draft)</Link>
+        <Link href="/privacy">Privacy policy</Link>
+        <Link href="/terms">Terms of use</Link>
       </div>
     </footer>
   );

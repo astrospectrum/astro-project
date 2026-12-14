@@ -708,7 +708,7 @@ export default function PhotoViewer({
                   decoding="async"
                   onLoad={() => setImageLoaded(true)}
                   style={{ filter: activeFilterStyle }}
-                  className={`max-h-[68vh] md:max-h-[82vh] max-w-[92vw] object-contain rounded-xl shadow-2xl transition-opacity duration-300 ${imageLoaded ? "opacity-100" : "opacity-0"}`}
+                  className={`max-h-[68vh] md:max-h-[82vh] max-w-[92vw] object-contain transition-opacity duration-300 ${imageLoaded ? "opacity-100" : "opacity-0"}`}
                 />
               </div>
             )}
@@ -770,7 +770,7 @@ export default function PhotoViewer({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className={`absolute top-0 inset-x-0 z-40 flex flex-col items-center p-3 sm:p-5 bg-gradient-to-b pointer-events-auto gap-2 sm:gap-3 ${
+            className={`viewer-tools absolute top-0 inset-x-0 z-40 flex flex-col items-center p-3 sm:p-5 bg-gradient-to-b pointer-events-auto gap-2 sm:gap-3 ${
               isDark ? "from-black/95 via-black/80 to-transparent" : "from-zinc-100/95 via-zinc-100/80 to-transparent"
             }`}
           >
@@ -786,7 +786,7 @@ export default function PhotoViewer({
                   <X size={18} strokeWidth={2} />
                 </MagneticButton>
                 <div className="flex flex-col min-w-0">
-                  <h2 className={`text-xs sm:text-sm font-medium truncate max-w-[170px] sm:max-w-xs ${isDark ? "text-zinc-100" : "text-zinc-900"}`}>{photo.title}</h2>
+                  <h2 className={`viewer-title truncate max-w-[170px] sm:max-w-xs ${isDark ? "text-zinc-100" : "text-zinc-900"}`}>{photo.title}</h2>
                   <div className="hidden sm:flex items-center gap-1.5 mt-0.5 flex-wrap">
                     {photo.camera && (
                       <span className={`px-2 py-0.5 rounded text-[10px] font-mono border ${isDark ? "bg-zinc-950/50 border-white/10 text-zinc-400" : "bg-white/70 border-black/10 text-zinc-600"}`}>

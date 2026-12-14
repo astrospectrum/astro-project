@@ -21,8 +21,8 @@ export function useLenis() {
       if (disposed || !desktop.matches || instance) return;
       instance = new SmoothScroll({
         autoRaf: true,
-        lerp: 0.105,
-        wheelMultiplier: 0.95,
+        lerp: 0.16,
+        wheelMultiplier: 1,
         stopInertiaOnNavigate: true,
         allowNestedScroll: true,
       });

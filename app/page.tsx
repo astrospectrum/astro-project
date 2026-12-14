@@ -3,16 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import NavigationHint from "@/components/NavigationHint";
-import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, useSpring } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 const collection = [
-  { src: "/hero.jpg", title: "A Quiet", emphasis: "Forest", caption: "Lapland, Finland", alt: "Aurora over a snow-covered forest", location: true },
-  { src: "/photos/p18.jpg", title: "Veil of", emphasis: "Mist", caption: "Mountain landscape", alt: "Low clouds gathering around a mountain peak" },
-  { src: "/photos/p1.jpg", title: "Spring", emphasis: "Bloom", caption: "Kyoto, Japan", alt: "Pink blossoms against the spring sky", location: true },
-  { src: "/photos/p15.jpg", title: "Sacred", emphasis: "Geometry", caption: "Architectural studies", alt: "Looking up at an ornate dome" },
-  { src: "/photos/p23.jpg", title: "Last", emphasis: "Light", caption: "Sunset studies", alt: "A dark ridge beneath a golden sunset" },
+  { src: "/photos/p18.jpg", title: "Veil of Mist", alt: "Low clouds moving between mountain peaks", position: "50% 24%" },
+  { src: "/photos/p23.jpg", title: "Last Light", alt: "A dark ridge beneath a golden sunset", position: "50% 68%" },
+  { src: "/photos/p15.jpg", title: "Sacred Geometry", alt: "Looking up at an ornate dome", position: "50% 38%" },
+  { src: "/photos/p1.jpg", title: "Spring Bloom", alt: "Pink blossoms against the spring sky", position: "center" },
+  { src: "/photos/p4.jpg", title: "In Transit", alt: "An airliner seen from below", position: "50% 58%" },
+  { src: "/hero.jpg", title: "Polar Night", alt: "Aurora over a snow-covered forest", position: "50% 60%" },
 ];
 
 const count = collection.length;
@@ -20,18 +21,14 @@ const number = (value: number) => String(value).padStart(2, "0");
 
 export default function Home() {
   const [index, setIndex] = useState(0);
-  const [request, setRequest] = useState({ index: 0, origin: "65% 50%" });
-  const panX = useSpring(0, { stiffness: 55, damping: 21 });
-  const panY = useSpring(0, { stiffness: 55, damping: 21 });
+  const [requested, setRequested] = useState(0);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const reduced = useReducedMotion();
+  const dialog = useRef<HTMLDialogElement>(null);
   const photo = collection[index];
 
   function step(amount: number) {
-    setRequest(current => ({
-      index: (current.index + amount + count) % count,
-      origin: amount > 0 ? "85% 55%" : "15% 55%",
-    }));
+    setRequested(current => (current + amount + count) % count);
   }
 
   useEffect(() => {
@@ -47,13 +44,6 @@ export default function Home() {
 
   return (
     <section className="exhibition" aria-label="Featured photography" aria-roledescription="carousel"
-      onPointerMove={event => {
-        if (reduced || event.pointerType !== "mouse") return;
-        const bounds = event.currentTarget.getBoundingClientRect();
-        panX.set((0.5 - event.clientX / bounds.width) * 22);
-        panY.set((0.5 - (event.clientY - bounds.top) / bounds.height) * 16);
-      }}
-      onPointerLeave={() => { panX.set(0); panY.set(0); }}
       onTouchStart={({ touches }) => {
         touch.current = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : null;
       }}
@@ -65,59 +55,46 @@ export default function Home() {
         touch.current = null;
       }}>
       {/* Keep the previous print visible until the requested image is decoded. */}
-      {request.index !== index && (
-        <Image key={request.index} src={collection[request.index].src} alt="" fill
-          className="invisible pointer-events-none" sizes="100vw" loading="eager"
-          onLoad={() => setIndex(request.index)}
-          onError={() => setRequest({ ...request, index })} />
+      {requested !== index && (
+        <Image key={requested} src={collection[requested].src} alt="" fill
+          className="invisible pointer-events-none" sizes="(max-width: 790px) 130vh, 100vw" loading="eager"
+          onLoad={() => setIndex(requested)}
+          onError={() => setRequested(index)} />
       )}
-      <motion.div className="negative" style={reduced ? undefined : { x: panX, y: panY }}>
-        <AnimatePresence initial={false}>
-          <motion.div className="exposure" key={photo.src}
-            initial={{ clipPath: `circle(0% at ${request.origin})` }}
-            animate={{ clipPath: `circle(150% at ${request.origin})` }}
-            exit={{ opacity: 0, transition: { delay: reduced ? 0 : 0.65, duration: 0 } }}
-            transition={{ duration: reduced ? 0 : 0.85, ease: [0.65, 0, 0.15, 1] }}>
-            <Image src={photo.src} alt={photo.alt} fill sizes="100vw" loading="eager" fetchPriority="high" />
-          </motion.div>
-        </AnimatePresence>
-      </motion.div>
-
-      <div className="feature">
-        <p className="eyebrow">Featured photograph</p>
-        <div aria-live="polite" aria-atomic="true">
-          <div key={index}>
-            <h1>
-              <span className="title-mask"><span>{photo.title}</span></span>{" "}
-              <span className="title-mask"><em>{photo.emphasis}</em></span>
-            </h1>
-            <p className="caption">{photo.location && <MapPin size={16} strokeWidth={1.6} />} {photo.caption}</p>
-          </div>
+      <div className="plate">
+        <div className="negative">
+          <AnimatePresence initial={false}>
+            <motion.div className="exposure" data-frame={index} key={photo.src}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { delay: reduced ? 0 : 0.48, duration: 0 } }}
+              transition={{ duration: reduced ? 0 : 0.48, ease: [0.32, 0, 0.2, 1] }}>
+              <Image src={photo.src} alt={photo.alt} style={{objectPosition: photo.position}} fill sizes="(max-width: 790px) 130vh, 100vw" loading="eager" fetchPriority="high" />
+            </motion.div>
+          </AnimatePresence>
         </div>
-        <Link className="pill" href="/photos">Explore gallery <ArrowUpRight size={18} /><NavigationHint /></Link>
+
+        <button className="expand-print" aria-label="View full photograph" onClick={() => dialog.current?.showModal()}>
+          <Maximize size={20} strokeWidth={1.5} />
+        </button>
+        <div className="feature" aria-live="polite" aria-atomic="true">
+          <p className="eyebrow">Featured photograph</p>
+          <h1 key={index} className="title-mask">{photo.title}</h1>
+        </div>
+        <Link className="gallery-entry" href="/photos">Explore gallery <ArrowUpRight size={22} strokeWidth={1.6} /><NavigationHint /></Link>
       </div>
 
       <div className="film-controls">
-        <div className="advance">
-          <button aria-label="Previous photograph" onClick={() => step(-1)}><ArrowLeft /></button>
-          <button aria-label="Next photograph" onClick={() => step(1)}><ArrowRight /></button>
-          <div className="counter" aria-hidden="true">
-            <strong key={index}>{number(index + 1)}</strong>
-            <span><i style={{ width: ((index + 1) / count) * 100 + "%" }} /></span>
-            <b>{number(count)}</b>
-          </div>
+        <div className="counter" aria-hidden="true">
+          <strong key={index}>{number(index + 1)}</strong>
+          <span><i style={{ width: ((index + 1) / count) * 100 + "%" }} /></span>
+          <b>{number(count)}</b>
         </div>
         <div className="filmstrip">
           {collection.map((item, i) => (
-            <button key={item.src} aria-label={item.title + " " + item.emphasis} aria-pressed={index === i}
-              aria-busy={request.index === i && index !== i}
-              onClick={event => {
-                const thumb = event.currentTarget.getBoundingClientRect();
-                const stage = event.currentTarget.closest("section")!.getBoundingClientRect();
-                const x = (thumb.left + thumb.width / 2 - stage.left) / stage.width;
-                const y = (thumb.top + thumb.height / 2 - stage.top) / stage.height;
-                setRequest({ index: i, origin: `${x * 100}% ${y * 100}%` });
-              }}>
+            <button key={item.src} aria-label={item.title} aria-pressed={index === i}
+              aria-busy={requested === i && index !== i}
+              onClick={() => setRequested(i)}>
               {index === i && (
                 <motion.span className="frame-outline" layoutId="selected-frame"
                   transition={{ type: "spring", stiffness: 300, damping: 30 }} />
@@ -126,7 +103,16 @@ export default function Home() {
             </button>
           ))}
         </div>
+        <div className="advance">
+          <button aria-label="Previous photograph" onClick={() => step(-1)}><ArrowLeft /></button>
+          <button aria-label="Next photograph" onClick={() => step(1)}><ArrowRight /></button>
+        </div>
       </div>
+      <dialog ref={dialog} className="full-print" aria-label={photo.title}
+        onClick={() => dialog.current?.close()}>
+        <Image src={photo.src} alt={photo.alt} fill sizes="100vw" unoptimized />
+        <button className="expand-print" aria-label="Close full photograph"><X /></button>
+      </dialog>
     </section>
   );
 }

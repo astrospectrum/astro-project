@@ -12,6 +12,8 @@
     "db:generate": "kysely-codegen --env-file .env --dialect postgres --out-file lib/types.ts"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@marsidev/react-turnstile": "^1.5.3",
     "@uploadthing/react": "^7.3.3",
     "axios": "^1.16.1",

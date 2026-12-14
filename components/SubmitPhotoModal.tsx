@@ -2,7 +2,7 @@
 /* eslint-disable react/no-unescaped-entities */
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSession, signIn } from "next-auth/react";
 import { CheckCircle2, MapPin, User, Camera, Tag, X, ImagePlus, ShieldCheck, Eye, EyeOff, Loader2, AlertCircle, LogIn, ShieldAlert } from "lucide-react";
 import { CATEGORIES } from "@/data/photos";
@@ -21,7 +21,8 @@ export default function SubmitPhotoModal({ isOpen, onClose }: SubmitPhotoModalPr
   const router = useRouter();
   
   const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState<"published" | "pending" | null>(null);
+  const refreshOnClose = useRef(false);
   const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
 
   const [uploadStatusText, setUploadStatusText] = useState("Drop photo or click to browse");
@@ -62,7 +63,7 @@ export default function SubmitPhotoModal({ isOpen, onClose }: SubmitPhotoModalPr
   });
 
   const handleClose = () => {
-    setSubmitted(false);
+    setSubmitted(null);
     setUploadedUrl(null);
     setCamera("");
     setIso("");
@@ -75,6 +76,10 @@ export default function SubmitPhotoModal({ isOpen, onClose }: SubmitPhotoModalPr
     setExifStatus("idle");
     setUploadStatusText("Drop photo or click to browse");
     onClose();
+    if (refreshOnClose.current) {
+      refreshOnClose.current = false;
+      router.refresh();
+    }
   };
 
 
@@ -176,8 +181,10 @@ export default function SubmitPhotoModal({ isOpen, onClose }: SubmitPhotoModalPr
     });
     
     if (res.ok) {
-      setSubmitted(true);
-      router.refresh();
+      const saved = await res.json();
+      const published = saved.status === "APPROVED";
+      setSubmitted(published ? "published" : "pending");
+      if (published) refreshOnClose.current = true;
     } else {
       const errorData = await res.json();
       console.error("API Error Details:", errorData);
@@ -261,15 +268,15 @@ export default function SubmitPhotoModal({ isOpen, onClose }: SubmitPhotoModalPr
                   <CheckCircle2 size={28} className="text-(--accent)" />
                 </div>
                 <h3 className="text-base font-black uppercase tracking-tight mb-2 text-(--text)">
-                  Frame Published
+                  {submitted === "published" ? "Photo published" : "Photo submitted"}
                 </h3>
                 <p className="text-(--text-dim) font-mono text-[11px] uppercase tracking-[0.15em] mb-6 max-w-sm leading-relaxed">
-                  Your capture is now indexed and live in the gallery archive.
+                  {submitted === "published" ? "Your photograph is live in the community gallery." : "Your photograph will appear in the gallery once approved."}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
                   <button
                     onClick={() => { 
-                      setSubmitted(false); 
+                      setSubmitted(null);
                       setUploadedUrl(null); 
                       setCamera(""); setIso(""); setAperture(""); setShutter("");
                       setCoordinates(""); setRawExifCoords(""); setLocation("");  
@@ -298,6 +305,10 @@ export default function SubmitPhotoModal({ isOpen, onClose }: SubmitPhotoModalPr
                   <ShieldCheck size={16} className="text-(--accent)" />
                 </div>
 
+                <p className="text-sm text-(--text-dim)">
+                  Choosing a file starts the upload and checks for GPS data. Remove location tags first to keep coordinates private.
+                  {" "}<a className="underline" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</a>
+                </p>
                 {/* Upload Zone */}
                 <div className="relative overflow-hidden rounded-xl border border-dashed border-(--border) bg-(--surface-2) p-6 flex flex-col items-center justify-center min-h-[170px] transition-all hover:border-(--border-hover) group">
                   {uploadedUrl ? (

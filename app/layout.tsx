@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 
 import { Toaster } from "sonner";
 import Script from "next/script";
-// @ts-ignore
+import "@fontsource-variable/dm-sans";
+import "@fontsource/instrument-serif/latin.css";
 import "./globals.css";
 import "./motion.css";
 import AuthProvider from "@/components/AuthProvider";
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className="dark" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="bg-[var(--bg)] text-[var(--text)] transition-colors duration-300">
         <Script src="https://accounts.google.com/gsi/client" strategy="lazyOnload" />
         <Script

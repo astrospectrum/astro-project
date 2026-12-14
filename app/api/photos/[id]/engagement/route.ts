@@ -1,3 +1,4 @@
+import { galleryOrigin, publicGalleryRequest } from "@/server/public-gallery";
 import { NextRequest, NextResponse } from "next/server";
 import { getPhotoEngagement } from "@/server/photos.service";
 import {
@@ -14,6 +15,13 @@ export async function GET(
 
   if (!Number.isInteger(photoId)) {
     return NextResponse.json({ error: "Invalid photo id" }, { status: 400 });
+  }
+
+  if (galleryOrigin) {
+    if (req.headers.has("X-Astrospectrum-Gallery")) {
+      return NextResponse.json({ error: "Gallery origin points to itself" }, { status: 508 });
+    }
+    return NextResponse.json(await publicGalleryRequest(`/${photoId}/engagement`));
   }
 
   const user = await getAuthenticatedUser(req);

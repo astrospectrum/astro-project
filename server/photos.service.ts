@@ -1,3 +1,4 @@
+import { galleryOrigin, publicGalleryPage, publicGalleryRequest } from "./public-gallery";
 import { sql } from "kysely";
 import * as fs from "fs/promises";
 import * as path from "path";
@@ -93,6 +94,13 @@ export async function attachPhotoAggregates(photos: any[]): Promise<any[]> {
   }));
 }
 
+// Keep the feed, pagination and public viewer on the same collection.
+const communityPhoto = sql<boolean>`
+  "Photo"."status" = 'APPROVED'
+  AND "Photo"."userId" IS NOT NULL
+  AND ("Photo"."url" LIKE '/uploads/%' OR "Photo"."url" LIKE 'https://%')
+`;
+
 export async function getApprovedPhotos(
   pageOrOptions?: number | CursorPhotosOptions,
   limitParam = 24,
@@ -100,6 +108,7 @@ export async function getApprovedPhotos(
   if (typeof pageOrOptions === "number") {
     const pageNum = Math.max(1, pageOrOptions || 1);
     const limitNum = Math.min(50, Math.max(1, Number(limitParam) || 24));
+    if (galleryOrigin) return publicGalleryRequest(`?page=${pageNum}&limit=${limitNum}`);
     const offset = (pageNum - 1) * limitNum;
 
     const photos = await db
@@ -123,7 +132,7 @@ export async function getApprovedPhotos(
           "authorAvatar",
         ),
       ])
-      .where("Photo.status", "=", "APPROVED")
+      .where(communityPhoto)
       .orderBy("Photo.createdAt", "desc")
       .limit(limitNum)
       .offset(offset)
@@ -138,6 +147,10 @@ export async function getApprovedPhotos(
       ? options.seed
       : Math.floor(Math.random() * 1000000);
   const limitNum = Math.min(50, Math.max(1, Number(options.limit) || 24));
+
+  if (galleryOrigin) {
+    return publicGalleryPage({ seed: seedVal, limit: limitNum, cursor: options.cursor, category: options.category });
+  }
 
   let decodedCursor: { s: string; id: number } | null = null;
   if (options.cursor) {
@@ -174,7 +187,7 @@ export async function getApprovedPhotos(
         "sortKey",
       ),
     ])
-    .where("Photo.status", "=", "APPROVED");
+    .where(communityPhoto);
 
   if (options.category) {
     query = query.where("Photo.category", "=", options.category as any);
@@ -257,7 +270,7 @@ export async function getPhotoById(
       ),
     ])
     .where("Photo.id", "=", photoId)
-    .$if(approvedOnly, query => query.where("Photo.status", "=", "APPROVED"))
+    .$if(approvedOnly, query => query.where(communityPhoto))
     .executeTakeFirst();
 
   if (!photo) return null;

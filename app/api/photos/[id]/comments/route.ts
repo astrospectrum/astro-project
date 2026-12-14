@@ -1,9 +1,10 @@
+import { galleryOrigin, publicGalleryRequest } from "@/server/public-gallery";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getAuthenticatedUser } from "@/server/auth.helper";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
@@ -14,6 +15,13 @@ export async function GET(
       { error: "Invalid photo ID" },
       { status: 400 },
     );
+  }
+
+  if (galleryOrigin) {
+    if (req.headers.has("X-Astrospectrum-Gallery")) {
+      return NextResponse.json({ error: "Gallery origin points to itself" }, { status: 508 });
+    }
+    return NextResponse.json(await publicGalleryRequest(`/${photoId}/comments`));
   }
 
   try {

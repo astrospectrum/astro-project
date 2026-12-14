@@ -1,3 +1,4 @@
+import { galleryOrigin } from "@/server/public-gallery";
 import { NextRequest, NextResponse } from "next/server";
 import {
   getApprovedPhotos,
@@ -6,6 +7,9 @@ import {
 import { getAuthenticatedUser } from "@/server/auth.helper";
 
 export async function GET(req: NextRequest) {
+  if (req.headers.has("X-Astrospectrum-Gallery") && galleryOrigin) {
+    return NextResponse.json({ error: "Gallery origin points to itself" }, { status: 508 });
+  }
   try {
     const { searchParams } = new URL(req.url);
     const cursor = searchParams.get("cursor") || undefined;

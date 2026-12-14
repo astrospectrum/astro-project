@@ -82,14 +82,14 @@ export default function LoginPage() {
     <div className="login-layout">
       <ScrollRail />
       <div className="login-photo">
-        <Image src="/photos/p18.jpg" fill loading="eager" sizes="(max-width: 790px) 100vw, 50vw" alt="Clouds drifting through the mountains" />
-        <p>Veil of <em>Mist</em></p>
+        <Image src="/photos/p23.jpg" fill loading="eager" sizes="(max-width: 790px) 100vw, 50vw" alt="Dusk over a dark ridge" />
+        <p>Last Light</p>
       </div>
       <div className="login-form reveal">
         <div>
           <header className="mb-5">
             <p className="eyebrow">Astrospectrum</p>
-            <h1 className="display-title">{step === 1 ? <>Sign <em>in</em></> : <>Verify <em>email</em></>}</h1>
+            <h1 className="display-title">{step === 1 ? "Sign in" : "Verify email"}</h1>
           </header>
 
           {/* Error Banner */}
@@ -131,10 +131,10 @@ export default function LoginPage() {
                 </div>
                 
                 <div className="flex justify-center py-2">
-                  <Turnstile 
+                  {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? <Turnstile
                     siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
                     onSuccess={(token) => setTurnstileToken(token)}
-                  />
+                  /> : <p className="text-sm">Email verification is unavailable.</p>}
                 </div>
 
                 <WorldButton 

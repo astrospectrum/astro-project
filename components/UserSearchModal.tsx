@@ -99,17 +99,17 @@ export default function UserSearchModal({ isOpen, onClose }: UserSearchModalProp
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 bg-black/85 backdrop-blur-xl"
+            className="absolute inset-0 bg-black/55"
             onClick={onClose}
           />
 
           {/* Top-Anchored Dropdown Panel */}
           <motion.div 
-            initial={{ opacity: 0, y: -20, scale: 0.98 }}
+            initial={{ opacity: 0, y: -8, scale: 1 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -15, scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 350, damping: 28 }}
-            className="relative w-full max-w-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[0_20px_50px_rgba(0,0,0,0.6)] rounded-xl overflow-hidden z-10 flex flex-col"
+            exit={{ opacity: 0, y: -6, scale: 1 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="relative w-full max-w-2xl bg-[var(--surface)] border border-[var(--border)] rounded-sm overflow-hidden z-10 flex flex-col"
           >
             {/* Top Search Bar */}
             <div className="relative flex items-center px-4 py-3.5 border-b border-[var(--border)] bg-[var(--surface)]">
@@ -117,16 +117,18 @@ export default function UserSearchModal({ isOpen, onClose }: UserSearchModalProp
               <input
                 ref={inputRef}
                 type="text"
-                placeholder="Search creators..."
+                aria-label="Search creators by name"
+                placeholder="Search creators"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-full bg-transparent text-[var(--text)] text-xs uppercase tracking-[0.14em] focus:outline-none placeholder:text-[var(--text-muted)] font-medium"
+                className="w-full bg-transparent text-[var(--text)] text-base focus:outline-none placeholder:text-[var(--text-muted)] font-medium"
               />
               {isLoading && (
                 <Loader2 className="h-4 w-4 text-[var(--accent)] animate-spin shrink-0 ml-3" />
               )}
               <button 
                 onClick={onClose}
+                aria-label="Close search"
                 className="ml-3 p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -137,19 +139,19 @@ export default function UserSearchModal({ isOpen, onClose }: UserSearchModalProp
             <div className="max-h-[50vh] overflow-y-auto p-2 divide-y divide-[var(--border)]/30">
               {query.trim().length === 0 ? (
                 <div className="py-10 text-center flex flex-col items-center justify-center gap-2">
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)] font-medium">
+                  <p className="text-sm text-[var(--text-muted)] font-medium">
                     Type a name or username to search
                   </p>
                 </div>
               ) : isLoading && results.length === 0 ? (
                 <div className="py-8 text-center">
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)]">
+                  <p className="text-sm text-[var(--text-muted)]">
                     Searching...
                   </p>
                 </div>
               ) : results.length === 0 ? (
                 <div className="py-8 text-center">
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)]">
+                  <p className="text-sm text-[var(--text-muted)]">
                     No results found
                   </p>
                 </div>
@@ -179,7 +181,7 @@ export default function UserSearchModal({ isOpen, onClose }: UserSearchModalProp
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-[var(--text)] truncate group-hover:text-[var(--accent)] transition-colors">
-                          {user.name || "NOT_AVAILABLE"}
+                          {user.name || "Photographer"}
                         </p>
                         {user.telegramUsername && (
                           <p className="text-[9px] uppercase tracking-[0.14em] text-[var(--text-muted)] truncate mt-0.5 font-mono">

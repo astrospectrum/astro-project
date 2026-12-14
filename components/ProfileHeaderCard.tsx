@@ -116,10 +116,9 @@ export default function ProfileHeaderCard({
   return (
     <>
       {/* Profile Card Header */}
-      <div className="w-full py-10 border-y border-[var(--border)] flex flex-col items-center text-center gap-8 relative overflow-hidden">
+      <div className="profile-intro w-full py-10 border-y border-[var(--border)] flex flex-col items-center text-center gap-8 relative overflow-hidden">
         
-        {/* Subtle Ambient Accent Glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-32 bg-[var(--accent)]/5 blur-3xl pointer-events-none rounded-full" />
+
 
         {/* Admin Badge */}
         {viewerIsAdmin && !isSelf && (
@@ -133,7 +132,6 @@ export default function ProfileHeaderCard({
 
         {/* Avatar with Ring */}
         <div className="relative group">
-          <div className="absolute -inset-1 rounded-full bg-gradient-to-b from-[var(--accent)] to-transparent opacity-30 blur group-hover:opacity-60 transition-opacity" />
           <div className="relative">
             {user.image ? (
               <img 
