@@ -9,10 +9,8 @@ export default function PhotosPage() {
     <div className="archive reveal">
       <ScrollRail />
       <header className="page-heading">
-        <div>
-          <p className="eyebrow">Sardor Sunatullayev</p>
-          <h1 className="display-title">Selected works</h1>
-        </div>
+        <h1 className="display-title">Selected works</h1>
+        <p>Photography by Sardor Sunatullayev</p>
       </header>
       <div>
         <Suspense fallback={<PhotosLoadingSkeleton />}>

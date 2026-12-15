@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 import React, { memo, ViewTransition } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -11,7 +10,7 @@ const PhotoCard = memo(function PhotoCard({ photo, index }: PhotoCardProps) {
     <Link href={`/creator/photos/${photo.id}`} className="print-card group">
       <div className="print-window">
         <ViewTransition name={`print-${photo.id}`} default="none" share="print">
-          <Image src={photo.src} alt={photo.title} fill sizes="(min-width: 768px) 31vw, (min-width: 640px) 48vw, 95vw"
+          <Image src={photo.src} alt={photo.title} fill sizes={`(min-width: 1001px) ${index % 5 < 2 ? "52vw" : "31vw"}, (min-width: 621px) 48vw, 95vw`}
             loading={index < 3 ? "eager" : "lazy"} className="object-cover transition-transform group-hover:scale-105" />
         </ViewTransition>
       </div>

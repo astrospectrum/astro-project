@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 
@@ -276,7 +275,9 @@ export default function PhotosClientView({
     setShowAgeModal(false);
     try {
       localStorage.setItem("astrospectrum_age_verified", "true");
-    } catch (e) {}
+    } catch {
+      // Keep the choice in memory if storage is unavailable.
+    }
   }, []);
 
   const handleOpenLightbox = useCallback((id: number) => {
@@ -448,10 +449,8 @@ export default function PhotosClientView({
     <div className="min-h-screen bg-(--bg) text-(--text) flex flex-col items-center selection:bg-(--accent) selection:text-(--bg)">
       
       <div className="archive community-gallery">
-        <header className="page-heading reveal">
-          <div>
-            <h1 className="display-title">Gallery</h1>
-          </div>
+        <header className="page-heading">
+          <h1 className="display-title">Gallery</h1>
           {galleryOrigin ? (
             <a className="pill" href={`${galleryOrigin}/photos`}>Submit photo <ArrowUpRight size={18} /></a>
           ) : (

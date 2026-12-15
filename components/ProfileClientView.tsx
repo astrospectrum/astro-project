@@ -64,6 +64,7 @@ export default function ProfileClientView({
               email: user.email,
               image: user.image,
             }}
+            cover={photos[0]?.url}
             photosCount={photos.length}
             initialFollowers={followers}
             initialFollowing={following}

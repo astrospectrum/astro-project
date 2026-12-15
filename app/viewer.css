@@ -211,3 +211,12 @@ body:has(.viewer) :is(.masthead, .nav-space, .colophon) { display: none; }
   .viewer-caption h1 { font-size: 23px; }
   .viewer-caption p { margin-top: 0; font-size: 11px; }
 }
+
+/* Keep the surround neutral so color and exposure are easy to judge. */
+.viewer-stage { background: var(--surface-2); border-radius: 14px; }
+.viewer-caption h1 { letter-spacing: -.025em; }
+.viewer-transport > button, .viewer-actions > button, .viewer-options > button, .viewer-social > button { border-radius: 40px; }
+.viewer-transport > button { border: 1px solid var(--border-hover); }
+.viewer-transport > button:hover { background: var(--text); color: var(--bg); }
+.viewer-strip button, .viewer-strip img { border-radius: 6px; }
+.viewer-settings { border-radius: 16px; box-shadow: 0 18px 64px #03091c21; }

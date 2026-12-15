@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
@@ -82,13 +81,11 @@ export default function LoginPage() {
     <div className="login-layout">
       <ScrollRail />
       <div className="login-photo">
-        <Image src="/photos/p23.jpg" fill loading="eager" sizes="(max-width: 790px) 100vw, 50vw" alt="Dusk over a dark ridge" />
-        <p>Last Light</p>
+        <Image src="/hero.jpg" fill loading="eager" sizes="(max-width: 790px) 100vw, 50vw" alt="Aurora over snow-covered trees" />
       </div>
       <div className="login-form reveal">
         <div>
           <header className="mb-5">
-            <p className="eyebrow">Astrospectrum</p>
             <h1 className="display-title">{step === 1 ? "Sign in" : "Verify email"}</h1>
           </header>
 

@@ -66,19 +66,17 @@ export default async function AdminPage() {
           <p className="text-(--text-dim)">Review photos, manage comments and oversee accounts.</p>
 
           {/* Metric Ticker Bar */}
-          <div className="flex flex-wrap items-center justify-center gap-6 mt-8 py-3 px-6 rounded-2xl bg-(--surface) border border-(--border) backdrop-blur-2xl shadow-md">
+          <div className="admin-metrics">
             <div className="flex items-center gap-2 text-xs">
               <ImageIcon size={14} className="text-(--accent)" />
               <span className="text-(--text) font-mono">{photos.length}</span>
               <span className="text-(--text-muted) uppercase tracking-widest text-[10px] font-bold">Photos</span>
             </div>
-            <div className="w-px h-3 bg-(--border)" />
             <div className="flex items-center gap-2 text-xs">
               <Users size={14} className="text-(--accent)" />
               <span className="text-(--text) font-mono">{users.length}</span>
               <span className="text-(--text-muted) uppercase tracking-widest text-[10px] font-bold">Users</span>
             </div>
-            <div className="w-px h-3 bg-(--border)" />
             <div className="flex items-center gap-2 text-xs">
               <MessageSquare size={14} className="text-(--accent)" />
               <span className="text-(--text) font-mono">{comments.length}</span>

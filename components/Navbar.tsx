@@ -53,6 +53,14 @@ export default function Navbar() {
     { href: "/creator/photos", label: "Selected works" },
   ];
   
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 28);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [pathname]);
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -93,14 +101,9 @@ export default function Navbar() {
 
   return (
     <>
-      <nav aria-label="Main" className="masthead">
+      <nav aria-label="Main" className="masthead" data-overlay={pathname === "/" && !mobileMenuOpen && !scrolled || undefined}>
         <div className="mast-inner">
           <Link href="/" className="logotype">
-            <svg aria-hidden="true" viewBox="0 0 40 40" width="34" height="34">
-              {Array.from({ length: 16 }, (_, i) => (
-                <path key={i} transform={`rotate(${22.5*i} 20 20)`} d="M19 0H24L20 17H18Z" fill="currentColor" />
-              ))}
-            </svg>
             Astrospectrum
           </Link>
           <div className="nav-pages">
@@ -131,7 +134,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            data-lenis-prevent className="fixed inset-0 top-[var(--nav-height)] z-40 flex flex-col bg-[var(--bg)]/98 backdrop-blur-3xl p-6 lg:hidden overflow-y-auto border-b border-[var(--border)] shadow-2xl"
+            data-lenis-prevent className="mobile-drawer fixed inset-0 top-[var(--nav-height)] z-40 flex flex-col bg-[var(--bg)]/98 backdrop-blur-3xl p-6 lg:hidden overflow-y-auto border-b border-[var(--border)] shadow-2xl"
           >
             <div className="flex flex-col pb-6 border-b border-[var(--border)] gap-4">
               {status === "loading" ? (
@@ -241,12 +244,11 @@ export default function Navbar() {
                 )
               ) : (
                 <div className="flex flex-col gap-3.5 w-full">
-                  <span className="text-[10px] uppercase tracking-widest text-[var(--text-muted)] font-medium">Welcome to Astrospectrum</span>
                   <Link 
                     href="/login" onClick={() => setMobileMenuOpen(false)}
                     className="pill"
                   >
-                    Sign In
+                    Sign in <ArrowUpRight size={17} />
                   </Link>
                 </div>
               )}
@@ -254,7 +256,7 @@ export default function Navbar() {
 
             <div className="mobile-pages">
               {pages.map(({ href, label }) => (
-                <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
+                <Link key={href} href={href} aria-current={pathname === href || pathname.startsWith(href + "/") ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}>
                   {label} <ArrowUpRight size={22} />
                 </Link>
@@ -264,7 +266,7 @@ export default function Navbar() {
         )}
       </AnimatePresence>
       
-      <div className="nav-space" />
+      {pathname !== "/" && <div className="nav-space" />}
     </>
   );
 }

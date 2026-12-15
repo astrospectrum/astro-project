@@ -163,7 +163,7 @@ export default function Hero() {
               }}
             >
               Visual <br />
-              <span style={{ color: "#E8421A", fontStyle: "italic" }}>Spectra.</span>
+              Spectra.
             </h1>
 
             <p

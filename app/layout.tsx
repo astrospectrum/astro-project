@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
 import type { Metadata } from "next";
 
 import { Toaster } from "sonner";
@@ -8,6 +7,7 @@ import "@fontsource/instrument-serif/latin.css";
 import "./globals.css";
 import "./motion.css";
 import "./viewer.css";
+import "./exhibition.css";
 import AuthProvider from "@/components/AuthProvider";
 import ThemeProvider from "@/components/ThemeProvider";
 import Navbar from "@/components/Navbar";
@@ -17,7 +17,7 @@ import GoogleOneTap from "@/components/GoogleOneTap";
 
 export const metadata: Metadata = {
   title: "ASTROSPECTRUM | Photography by Sardor Sunatullayev",
-  description: "A cinematic photography gallery exploring light, color, and the world through a lens.",
+  description: "Photographs by Sardor Sunatullayev and the Astrospectrum community.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

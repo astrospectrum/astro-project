@@ -1,7 +1,8 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useState, useEffect } from "react";
+import CreatorAvatar from "./CreatorAvatar";
+import Image from "next/image";
 import Link from "next/link";
 import { Camera, ShieldAlert, Users, UserPlus, UserCheck, X } from "lucide-react";
 import SubmitPhotoModal from "@/components/SubmitPhotoModal";
@@ -20,6 +21,7 @@ interface ProfileHeaderCardProps {
     email: string | null;
     image: string | null;
   };
+  cover?: string;
   photosCount: number;
   initialFollowers: UserItem[];
   initialFollowing: UserItem[];
@@ -32,6 +34,7 @@ interface ProfileHeaderCardProps {
 
 export default function ProfileHeaderCard({
   user,
+  cover,
   photosCount,
   initialFollowers,
   initialFollowing,
@@ -117,9 +120,11 @@ export default function ProfileHeaderCard({
     <>
       {/* Profile Card Header */}
       <div className="profile-intro w-full py-10 border-y border-[var(--border)] flex flex-col items-center text-center gap-8 relative overflow-hidden">
-        
-
-
+        {cover && (
+          <div className="profile-cover">
+            <Image fill unoptimized src={cover} alt="" loading="eager" />
+          </div>
+        )}
         {/* Admin Badge */}
         {viewerIsAdmin && !isSelf && (
           <div className="absolute top-6 right-6">
@@ -131,21 +136,7 @@ export default function ProfileHeaderCard({
         )}
 
         {/* Avatar with Ring */}
-        <div className="relative group">
-          <div className="relative">
-            {user.image ? (
-              <img 
-                src={user.image} 
-                alt={user.name ?? ""} 
-                className="w-28 h-28 sm:w-32 sm:h-32 rounded-full border-2 border-[var(--border)] object-cover shadow-xl bg-[var(--surface-2)]" 
-              />
-            ) : (
-              <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[var(--surface-2)] border-2 border-[var(--border)] flex items-center justify-center text-4xl font-black text-[var(--text-muted)] shadow-xl">
-                {(user.name ?? "?")[0].toUpperCase()}
-              </div>
-            )}
-          </div>
-        </div>
+        <CreatorAvatar image={user.image} name={user.name} className="profile-portrait" />
 
         {/* User Details */}
         <div className="flex flex-col items-center gap-2 max-w-full break-all z-10">
@@ -306,14 +297,10 @@ export default function ProfileHeaderCard({
                       className="flex items-center justify-between gap-3 p-3 bg-[var(--surface-2)] border border-[var(--border)] hover:border-[var(--accent)] transition-all group shadow-sm"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <img
-                          src={itemUser.image || "/default-avatar.jpg"}
-                          alt={itemUser.name ?? "User"}
-                          className="w-10 h-10 rounded-full object-cover border border-[var(--border)] shrink-0"
-                        />
+                        <CreatorAvatar image={itemUser.image} name={itemUser.name} />
                         <div className="min-w-0">
                           <p className="text-xs font-bold uppercase tracking-wider text-[var(--text)] group-hover:text-[var(--accent)] transition-colors truncate">
-                            {itemUser.name || "NOT_AVAILABLE Creator"}
+                            {itemUser.name || "Photographer"}
                           </p>
                         </div>
                       </div>
